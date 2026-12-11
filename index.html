@@ -143,12 +143,12 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2">
-              <div class="text-[11px] text-[#6B5D54]">3명 시</div>
+            <div id="subTierBox3" class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 transition-all">
+              <div class="flex items-center gap-1.5 text-[11px] text-[#6B5D54]"><span>3명 시</span><span id="subTierTag3" class="hidden px-1.5 py-0.2 rounded bg-[#9A5B32] text-white text-[10px] font-bold">확정</span></div>
               <div id="subPublicPrice3" class="text-lg font-bold text-[#9A5B32]">-</div>
             </div>
-            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2">
-              <div class="text-[11px] text-[#6B5D54]">4명 시</div>
+            <div id="subTierBox4" class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 transition-all">
+              <div class="flex items-center gap-1.5 text-[11px] text-[#6B5D54]"><span>4명 시</span><span id="subTierTag4" class="hidden px-1.5 py-0.2 rounded bg-[#9A5B32] text-white text-[10px] font-bold">확정</span></div>
               <div id="subPublicPrice4" class="text-lg font-bold text-[#231B16]">-</div>
             </div>
           </div>
@@ -204,8 +204,23 @@
           <p class="text-xs text-[#6B5D54] mt-0.5">입금 확인되면 주문서 확인 후 진행됩니다.</p>
         </div>
 
-        <div id="subClosedNotice" class="hidden bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl p-5 text-center text-sm text-[#6B5D54]">
-          이 회차의 구독 신청이 마감되었습니다.
+        <div id="subClosedNotice" class="hidden bg-[#FDF6EE] border border-[#E8C9AE] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[#9A5B32]">구독 마감 · 최종 확정 구독료</div>
+              <div id="subClosedFinalPriceText" class="text-base sm:text-lg font-extrabold text-[#231B16] mt-0.5">-</div>
+            </div>
+            <span id="subClosedFinalMeta" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-[#E8C9AE] text-[#7A4522]"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-white border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-[#8C7B70]">입금 계좌 (택배 수령 시 +3,000원)</div>
+              <div class="text-xs sm:text-sm font-bold text-[#231B16] truncate">하성훈 카카오 3333-11-2855319</div>
+            </div>
+            <button type="button" data-action="copy-bank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#D8CBBF] hover:border-[#9A5B32] text-xs font-bold text-[#9A5B32] shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+            </button>
+          </div>
         </div>
 
         <form id="subApplyForm" class="space-y-3.5">
@@ -534,9 +549,15 @@
       </div>
       <form id="checkoutForm" class="overflow-y-auto p-5 space-y-4">
         <div id="checkoutItemsList" class="space-y-2.5"></div>
-        <div class="flex items-center justify-between py-3 border-y border-[#EFEAE2]">
-          <span class="text-sm font-semibold text-[#4A3F38]">총 결제 예정 금액</span>
-          <span id="checkoutTotalPrice" class="text-lg font-bold text-[#9A5B32]">0원</span>
+        <div class="py-3 border-y border-[#EFEAE2] space-y-1.5">
+          <div id="checkoutDeliveryFeeRow" class="hidden flex items-center justify-between text-xs text-[#6B5D54]">
+            <span>택배 배송비</span>
+            <span class="font-bold text-[#231B16]">+3,000원</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#4A3F38]">총 입금 예정 금액</span>
+            <span id="checkoutTotalPrice" class="text-lg font-bold text-[#9A5B32]">0원</span>
+          </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
@@ -940,6 +961,21 @@
         }).join('');
       }
 
+      function calcDeliveryFee(deliveryMethod) {
+        return String(deliveryMethod || '').includes('택배') ? 3000 : 0;
+      }
+
+      function resolveSubFinalFee(round) {
+        const confirmed = Number(round.confirmed_count) || 0;
+        const totalApp = Number(round.applicant_count) || 0;
+        const effectiveCount = confirmed > 0 ? confirmed : totalApp;
+        const is4 = effectiveCount >= 4;
+        const tier = is4 ? 4 : 3;
+        const baseFee = is4 ? Number(round.fee4 || 0) : Number(round.fee3 || 0);
+        const countLabel = confirmed > 0 ? `${confirmed}명 확정 · ${tier}명 기준` : (totalApp > 0 ? `${totalApp}명 신청 · ${tier}명 기준` : `${tier}명 기준`);
+        return { tier, baseFee, confirmed, totalApp, countLabel };
+      }
+
       function renderPublicSub() {
         const rounds = state.publicSubRounds;
         if (!rounds.length) return;
@@ -956,6 +992,24 @@
         document.getElementById('subClosedBadge').classList.toggle('hidden', !isClosed);
         document.getElementById('subPublicPrice3').textContent = formatWon(s.fee3);
         document.getElementById('subPublicPrice4').textContent = formatWon(s.fee4);
+        const resolved = resolveSubFinalFee(s);
+        const box3 = document.getElementById('subTierBox3');
+        const box4 = document.getElementById('subTierBox4');
+        const tag3 = document.getElementById('subTierTag3');
+        const tag4 = document.getElementById('subTierTag4');
+        if (isClosed) {
+          box3.className = resolved.tier === 3 ? 'bg-[#FDF6EE] border-2 border-[#9A5B32] rounded-xl px-4 py-2 transition-all' : 'bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 opacity-45 transition-all';
+          box4.className = resolved.tier === 4 ? 'bg-[#FDF6EE] border-2 border-[#9A5B32] rounded-xl px-4 py-2 transition-all' : 'bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 opacity-45 transition-all';
+          tag3.classList.toggle('hidden', resolved.tier !== 3);
+          tag4.classList.toggle('hidden', resolved.tier !== 4);
+          document.getElementById('subClosedFinalPriceText').textContent = `${formatWon(resolved.baseFee)} (택배 시 ${formatWon(resolved.baseFee + 3000)})`;
+          document.getElementById('subClosedFinalMeta').textContent = resolved.countLabel;
+        } else {
+          box3.className = 'bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 transition-all';
+          box4.className = 'bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2 transition-all';
+          tag3.classList.add('hidden');
+          tag4.classList.add('hidden');
+        }
 
         const scrollBtn = document.getElementById('scrollToSubFormBtn');
         scrollBtn.disabled = isClosed;
@@ -1025,8 +1079,13 @@
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${a.confirmed ? '참여 확정' : '신청 대기'}</span>
                   ${isClosed ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600">마감</span>` : ''}
                 </div>
-                <div class="flex items-center gap-2 text-xs text-[#5C4E45]">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[#5C4E45]">
                   <span>수령: <strong class="text-[#231B16]">${escapeHtml(a.delivery_method || '직접 수령')}</strong></span>
+                  ${round && (isClosed || a.confirmed) ? (() => {
+                    const rf = resolveSubFinalFee(round);
+                    const dFee = calcDeliveryFee(a.delivery_method);
+                    return `<span class="px-2 py-0.5 rounded-lg bg-[#FDF6EE] border border-[#E8C9AE] text-[#9A5B32] font-bold">입금액 ${formatWon(rf.baseFee + dFee)}${dFee > 0 ? ' (택배비 포함)' : ''}</span>`;
+                  })() : ''}
                   ${!a.confirmed && !isClosed ? `
                     <button type="button" data-action="start-edit-sub" data-sub-id="${a.id}" class="px-2 py-1 rounded-lg bg-[#F5EDE4] text-[#9A5B32] text-[11px] font-bold">수정</button>
                     <button type="button" data-action="cancel-sub" data-sub-id="${a.id}" class="px-2 py-1 rounded-lg border border-red-200 text-red-700 text-[11px] font-semibold">취소</button>
@@ -1052,7 +1111,8 @@
             const isEditing = state.editingOrderId === o.id && state.editDraft;
 
             if (isEditing) {
-              const draftTotal = state.editDraft.items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+              const draftDelFee = calcDeliveryFee(state.editDraft.delivery_method);
+              const draftTotal = state.editDraft.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + draftDelFee;
               return `
                 <div class="bg-[#FAF8F5] rounded-2xl border-2 border-[#9A5B32] p-4 space-y-3">
                   <div class="flex justify-between items-center"><span class="text-xs font-bold text-[#9A5B32]">주문서 수정 중</span><button type="button" data-action="cancel-edit-order" class="text-xs text-[#6B5D54]">취소</button></div>
@@ -1073,7 +1133,7 @@
                   <input id="editOrdDelivery" type="text" value="${escapeHtml(state.editDraft.delivery_method)}" placeholder="미기입 시 직접 수령, 택배 시 3천원 추가" class="w-full px-3 py-2 text-xs bg-white border border-[#E8E1D9] rounded-xl" />
                   <input id="editOrdMemo" type="text" value="${escapeHtml(state.editDraft.memo)}" placeholder="요청 메모" class="w-full px-3 py-2 text-xs bg-white border border-[#E8E1D9] rounded-xl" />
                   <div class="flex items-center justify-between pt-1">
-                    <span class="text-sm font-bold text-[#9A5B32]">예상 합계 ${formatWon(draftTotal)}</span>
+                    <span id="editOrdDraftTotal" class="text-sm font-bold text-[#9A5B32]">예상 입금액 ${formatWon(draftTotal)}${draftDelFee > 0 ? ' (택배비 3,000원 포함)' : ''}</span>
                     <button type="button" data-action="save-edit-order" data-order-id="${o.id}" class="px-4 py-1.5 rounded-xl bg-[#9A5B32] text-white text-xs font-bold">수정 저장</button>
                   </div>
                 </div>
@@ -1094,7 +1154,7 @@
                 </div>
                 ${o.memo ? `<div class="text-xs text-[#6B5D54] bg-[#FAF8F5] rounded-lg px-2.5 py-1.5">메모: ${escapeHtml(o.memo)}</div>` : ''}
                 <div class="flex items-center justify-between pt-2 border-t ${isDone ? 'border-[#E2DAD0]' : 'border-[#F4EFE9]'}">
-                  <span class="text-sm font-bold ${isDone ? 'text-[#6B5D54]' : 'text-[#9A5B32]'}">합계 ${formatWon(o.total_price)}</span>
+                  <span class="text-sm font-bold ${isDone ? 'text-[#6B5D54]' : 'text-[#9A5B32]'}">입금액 ${formatWon(o.total_price)}${calcDeliveryFee(o.delivery_method) > 0 ? ' <span class="text-[11px] font-medium text-[#6B5D54]">(택배비 3,000원 포함)</span>' : ''}</span>
                   ${canEdit ? `
                     <div class="flex gap-1.5">
                       <button type="button" data-action="start-edit-order" data-order-id="${o.id}" class="px-3 py-1 rounded-lg bg-[#F5EDE4] hover:bg-[#EADBC9] text-[#9A5B32] text-xs font-bold">수정하기</button>
@@ -1140,7 +1200,10 @@
             </div>
           `;
         }).join('');
-        document.getElementById('checkoutTotalPrice').textContent = formatWon(items.reduce((s, i) => s + i.unitPrice * i.qty, 0));
+        const itemsSum = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+        const delFee = calcDeliveryFee(document.getElementById('orderDeliveryMethod').value);
+        document.getElementById('checkoutDeliveryFeeRow').classList.toggle('hidden', delFee === 0);
+        document.getElementById('checkoutTotalPrice').textContent = formatWon(itemsSum + delFee);
         if (state.sessionUser && !document.getElementById('orderCustomerName').value) {
           document.getElementById('orderCustomerName').value = getUserDisplayName();
         }
@@ -1151,11 +1214,14 @@
       function renderAdminKpis() {
         const pendingCount = state.adminOrders.filter(o => o.status === 'pending').length;
         const roastingCount = state.adminOrders.filter(o => o.status === 'roasting').length;
+        const latestRound = state.adminSubRounds.length ? state.adminSubRounds[state.adminSubRounds.length - 1] : null;
+        const latestApps = latestRound ? state.adminSubApplicants.filter(a => a.round_id === latestRound.id) : [];
+        const latestConfirmed = latestApps.filter(a => a.confirmed).length;
         const totalSales = state.adminOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total_price, 0);
         document.getElementById('adminKpiRow').innerHTML = `
           <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">1. 주문접수</div><div class="text-xl font-bold text-amber-700 mt-1">${pendingCount}건</div></div>
           <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">2. 로스팅 진행</div><div class="text-xl font-bold text-blue-700 mt-1">${roastingCount}건</div></div>
-          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">구독 신청</div><div class="text-xl font-bold mt-1">${state.adminSubApplicants.length}명</div></div>
+          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">구독 신청 ${latestRound ? '(' + escapeHtml(formatRoundLabel(latestRound)) + ')' : ''}</div><div class="text-xl font-bold mt-1">${latestApps.length}명 <span class="text-xs font-medium text-[#6B5D54]">(확정 ${latestConfirmed}명)</span></div></div>
           <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">누적 주문액</div><div class="text-xl font-bold mt-1">${formatWon(totalSales)}</div></div>
         `;
       }
@@ -1296,8 +1362,10 @@
         document.getElementById('subBCommentary').value = c.bean_b_commentary || '';
         renderAdminSubCalc();
 
-        const roundApps = state.adminSubApplicants.filter(a => !a.round_id || a.round_id === c.id);
-        document.getElementById('subApplicantCount').textContent = `${formatRoundLabel(c)} 신청 ${roundApps.length}명 (전체 ${state.adminSubApplicants.length}명)`;
+        const latestRound = state.adminSubRounds[state.adminSubRounds.length - 1];
+        const roundApps = state.adminSubApplicants.filter(a => a.round_id === latestRound.id);
+        const confirmedCnt = roundApps.filter(a => a.confirmed).length;
+        document.getElementById('subApplicantCount').textContent = `${formatRoundLabel(latestRound)} 신청 ${roundApps.length}명 (확정 ${confirmedCnt}명)`;
         document.getElementById('adminSubList').innerHTML = roundApps.length === 0
           ? `<div class="bg-white rounded-2xl border border-[#E8E1D9] p-8 text-center text-xs text-[#8C7B70]">이 회차의 구독 신청자가 없습니다.</div>`
           : roundApps.map(a => `
@@ -1400,7 +1468,7 @@
         } else {
           document.getElementById('beanForm').reset();
           document.getElementById('editBeanId').value = '';
-          document.getElementById('fStock').value = 2000;
+          document.getElementById('fStock').value = 1000;
           document.getElementById('fAllow250').checked = true;
           document.getElementById('fAllow350').checked = true;
           document.getElementById('fAllow500').checked = true;
@@ -1614,6 +1682,17 @@
         renderStoreBeans(); renderCartBar(); if (window.lucide) lucide.createIcons();
       });
 
+      document.getElementById('orderDeliveryMethod').addEventListener('input', () => { renderCheckoutModal(); });
+      document.getElementById('storeMyView').addEventListener('input', e => {
+        if (e.target && e.target.id === 'editOrdDelivery' && state.editDraft) {
+          state.editDraft.delivery_method = e.target.value;
+          const dFee = calcDeliveryFee(e.target.value);
+          const sum = state.editDraft.items.reduce((s, i) => s + i.unitPrice * i.qty, 0) + dFee;
+          const el = document.getElementById('editOrdDraftTotal');
+          if (el) el.textContent = `예상 입금액 ${formatWon(sum)}${dFee > 0 ? ' (택배비 3,000원 포함)' : ''}`;
+        }
+      });
+
       document.getElementById('checkoutForm').addEventListener('submit', async e => {
         e.preventDefault();
         const items = Object.values(state.cart);
@@ -1640,7 +1719,8 @@
             `주문자: ${customerName}${contact ? ' (' + contact + ')' : ''}`,
             `수령방법: ${deliveryMethod}`,
             ...(data.items || []).map(i => `- ${i.beanName} / ${i.label} × ${i.qty} (${formatWon(i.unitPrice * i.qty)})`),
-            `총 금액: ${formatWon(data.totalPrice)}`,
+            (data.deliveryFee > 0 ? `택배비: +3,000원` : null),
+            `총 입금액: ${formatWon(data.totalPrice)}`,
             `입금 계좌: ${BANK_STR}`,
             memo ? `메모: ${memo}` : null
           ].filter(Boolean).join('\n');
