@@ -33,37 +33,39 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Setup Warning Banner (shown only before Supabase keys are pasted) -->
-  <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-center text-xs text-amber-900">
-    <strong>초기 연결 필요:</strong> <code>index.html</code> 상단의 <code>SUPABASE_URL</code>과 <code>SUPABASE_ANON_KEY</code>에 본인 프로젝트 값을 붙여넣어 주세요. (README.md 참고)
-  </div>
-
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E8E1D9]">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-[#231B16] text-[#FAF8F5] flex items-center justify-center shrink-0">
           <i data-lucide="coffee" class="w-4 h-4"></i>
         </div>
-        <div class="truncate">
-          <h1 class="text-base font-bold tracking-tight text-[#231B16] truncate">PH Coffee Lab</h1>
-        </div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#231B16] truncate">PH Coffee Lab</h1>
       </div>
 
       <nav id="storeTopTabs" class="flex items-center bg-[#EFEAE2] p-1 rounded-xl shrink-0" aria-label="메뉴 선택">
-        <button id="tabBeansBtn" type="button" class="px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">개별 주문</button>
-        <button id="tabSubBtn" type="button" class="px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">구독</button>
+        <button id="tabBeansBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">개별 주문</button>
+        <button id="tabSubBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">구독</button>
+        <button id="tabMyBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">내 주문</button>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="navStoreBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D8CBBF] bg-white text-[#231B16] hover:bg-[#FAF8F5] transition-colors">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="customerLoginBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D8CBBF] bg-white text-[#231B16] hover:border-[#9A5B32]">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-[#9A5B32]"></i>
+          <span>로그인</span>
+        </button>
+        <div id="customerUserPill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EDE4] text-[#9A5B32] text-xs font-bold">
+          <span id="customerUserNameText"></span>
+          <button id="customerLogoutBtn" type="button" title="로그아웃" class="text-[#6B5D54] hover:text-[#231B16]"><i data-lucide="log-out" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <button id="navStoreBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D8CBBF] bg-white text-[#231B16] hover:bg-[#FAF8F5]">
           손님 화면
         </button>
-        <button id="navAdminBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#E8E1D9] bg-white text-[#6B5D54] hover:text-[#231B16] hover:border-[#C9BDB3] transition-colors">
+        <button id="navAdminBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#E8E1D9] bg-white text-[#6B5D54] hover:text-[#231B16]">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>관리자</span>
+          <span class="hidden sm:inline">관리자</span>
         </button>
-        <button id="adminLogoutBtn" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#231B16] text-white hover:bg-[#3A2E26] transition-colors">
+        <button id="adminLogoutBtn" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#231B16] text-white hover:bg-[#3A2E26]">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>로그아웃</span>
         </button>
@@ -72,12 +74,9 @@
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28">
-    <!-- Loading State -->
-    <div id="loadingState" class="py-16 text-center text-sm text-[#6B5D54]">
-      원두 리스트를 불러오는 중입니다...
-    </div>
+    <div id="loadingState" class="py-16 text-center text-sm text-[#6B5D54]">원두 리스트를 불러오는 중입니다...</div>
 
-    <!-- STOREFRONT: BEANS LIST VIEW -->
+    <!-- 1. BEANS LIST VIEW -->
     <section id="storeBeansView" class="hidden space-y-5">
       <p class="text-xs sm:text-sm text-[#6B5D54]">은은한 단맛과 화사한 향미, 섬세한 질감을 살리는 로스팅 방식으로 볶습니다.</p>
 
@@ -103,16 +102,15 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <div id="storeFilterGroup" class="flex items-center gap-1.5">
-            <button type="button" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap">전체</button>
-            <button type="button" data-filter="pick" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap">★ 로스터픽</button>
-            <button type="button" data-filter="decaf" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap">디카페인</button>
+            <button type="button" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap">전체</button>
+            <button type="button" data-filter="pick" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap">★ 로스터픽</button>
+            <button type="button" data-filter="decaf" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap">디카페인</button>
           </div>
           <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E8E1D9] text-xs font-semibold text-[#4A3F38] cursor-pointer select-none hover:border-[#9A5B32]">
             <input id="onlyAvailableCheckbox" type="checkbox" checked class="w-3.5 h-3.5 accent-[#9A5B32] rounded" />
             <span>주문 가능만</span>
           </label>
         </div>
-
         <div class="relative w-full sm:w-60">
           <i data-lucide="search" class="w-4 h-4 text-[#8C7B70] absolute left-3 top-1/2 -translate-y-1/2"></i>
           <input id="storeSearchInput" type="text" placeholder="원두명 또는 컵노트 검색..." class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
@@ -122,99 +120,204 @@
       <div id="storeBeanGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- STOREFRONT: SUBSCRIPTION VIEW -->
+    <!-- 2. SUBSCRIPTION VIEW -->
     <section id="storeSubView" class="hidden space-y-5">
       <p class="text-xs sm:text-sm text-[#6B5D54]">커머셜 로스터리보다는 커피랩을 지향합니다. 다양하고 시도적이고 재미있는 커피를 구워 제공합니다.</p>
 
       <div class="bg-white rounded-2xl border border-[#D8CBBF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2">
-            <span id="subMonthBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#231B16] text-[#FAF8F5]">26.08 기준</span>
-            <span class="text-xs font-semibold text-[#9A5B32]">이달 예상 구독료</span>
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1 bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl p-1">
+              <button id="subPrevRoundBtn" type="button" title="이전 구독 보기" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#4A3F38] hover:bg-white disabled:opacity-30">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="subMonthBadge" class="px-2.5 text-sm font-bold text-[#231B16] min-w-[84px] text-center">26.12 #1</span>
+              <button id="subNextRoundBtn" type="button" title="다음 구독 보기" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#4A3F38] hover:bg-white disabled:opacity-30">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <span id="subClosedBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-stone-200 text-stone-700">마감</span>
+            <button id="subGoLatestBtn" type="button" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F5EDE4] hover:bg-[#EADBC9] text-[#9A5B32]">
+              현재로 돌아가기
+            </button>
           </div>
+
           <div class="flex flex-wrap items-center gap-3">
-            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2">
-              <div class="text-[11px] text-[#6B5D54]">3명 시 (회당 220g)</div>
+            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2">
+              <div class="text-[11px] text-[#6B5D54]">3명 시</div>
               <div id="subPublicPrice3" class="text-lg font-bold text-[#9A5B32]">-</div>
             </div>
-            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2">
-              <div class="text-[11px] text-[#6B5D54]">4명 시 (회당 150~160g)</div>
+            <div class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-4 py-2">
+              <div class="text-[11px] text-[#6B5D54]">4명 시</div>
               <div id="subPublicPrice4" class="text-lg font-bold text-[#231B16]">-</div>
             </div>
           </div>
         </div>
-        <button id="scrollToSubFormBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors">
+        <button id="scrollToSubFormBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] disabled:bg-stone-300 disabled:text-stone-600 text-white text-xs sm:text-sm font-bold shrink-0">
           구독 신청하기
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-2">
-          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A5B32]">
-            <i data-lucide="package" class="w-4 h-4"></i> [기본 제공]
+      <!-- Collapsible Subscription Guide (Default Collapsed) -->
+      <div class="bg-white rounded-2xl border border-[#E8E1D9] overflow-hidden">
+        <button id="toggleSubGuideBtn" type="button" class="w-full px-4 sm:px-5 py-3 flex items-center justify-between text-left hover:bg-[#FAF8F5] transition-colors">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-[#F5EDE4] text-[#9A5B32] flex items-center justify-center shrink-0">
+              <i data-lucide="package" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="text-xs sm:text-sm font-bold text-[#231B16]">구독 제공 안내</span>
+            <span class="text-xs text-[#6B5D54] hidden sm:inline">기본 제공 · 추가 제공</span>
           </div>
-          <p class="text-sm font-bold text-[#231B16]">매월 2회 제공 (첫째주, 셋째주)</p>
-          <p class="text-xs text-[#6B5D54] leading-relaxed">3명 시 220~230g, 4명 시 150~160g씩 제공됩니다.<br />무난한 원두와 특별한 원두로 최소 각 1종씩 준비 예정입니다.</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-2">
-          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A5B32]">
-            <i data-lucide="sparkles" class="w-4 h-4"></i> [추가 제공]
+          <i id="subGuideChevron" data-lucide="chevron-down" class="w-4 h-4 text-[#6B5D54] transition-transform"></i>
+        </button>
+        <div id="subGuideContent" class="hidden px-4 sm:px-5 pb-4 pt-3 border-t border-[#F0EAE2]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[#FAF8F5] rounded-xl border border-[#EFEAE2] p-4 space-y-2">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A5B32]">
+                <i data-lucide="package" class="w-4 h-4"></i> [기본 제공]
+              </div>
+              <p class="text-sm font-bold text-[#231B16]">매월 2회 제공 (첫째주, 셋째주)</p>
+              <p class="text-xs text-[#6B5D54] leading-relaxed">3명 시 220~230g, 4명 시 150~160g씩 제공됩니다.<br />무난한 원두와 특별한 원두로 최소 각 1종씩 준비 예정입니다.</p>
+            </div>
+            <div class="bg-[#FAF8F5] rounded-xl border border-[#EFEAE2] p-4 space-y-2">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A5B32]">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> [추가 제공]
+              </div>
+              <ul class="text-sm font-bold text-[#231B16] space-y-1">
+                <li>• 100~300g 블렌드 팩</li>
+                <li>• 20g 소분팩</li>
+              </ul>
+              <p class="text-xs text-[#6B5D54]">결제월 기준 기본 제공 외 최소 1회 이상 추가 제공됩니다.</p>
+            </div>
           </div>
-          <ul class="text-sm font-bold text-[#231B16] space-y-1">
-            <li>• 100~300g 블렌드 팩</li>
-            <li>• 20g 소분팩</li>
-          </ul>
-          <p class="text-xs text-[#6B5D54]">결제월 기준 기본 제공 외 최소 1회 이상 추가 제공됩니다.</p>
         </div>
       </div>
 
       <div class="space-y-2.5">
-        <h3 class="text-sm font-bold text-[#231B16]">이달의 구독 원두</h3>
+        <h3 class="text-sm font-bold text-[#231B16]">제공 원두</h3>
         <div id="subPublicBeansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <div id="subFormCard" class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-4">
         <div>
           <h3 class="text-base font-bold text-[#231B16]">구독 신청서</h3>
-          <p class="text-xs text-[#6B5D54] mt-0.5">신청서를 제출하시면 참여 인원 확인 후 안내해 드립니다.</p>
+          <p class="text-xs text-[#6B5D54] mt-0.5">입금 확인되면 주문서 확인 후 진행됩니다.</p>
         </div>
+
+        <div id="subClosedNotice" class="hidden bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl p-5 text-center text-sm text-[#6B5D54]">
+          이 회차의 구독 신청이 마감되었습니다.
+        </div>
+
         <form id="subApplyForm" class="space-y-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-[#8C7B70]">입금 계좌</div>
+              <div class="text-xs sm:text-sm font-bold text-[#231B16] truncate">하성훈 카카오 3333-11-2855319</div>
+            </div>
+            <button type="button" data-action="copy-bank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-[#D8CBBF] hover:border-[#9A5B32] text-xs font-bold text-[#9A5B32] shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">신청자 성함 (또는 카톡 닉네임) *</label>
+              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">신청자 성함 *</label>
               <input id="subCustomerName" type="text" required placeholder="예: 김심박" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-[#4A3F38] mb-1">연락처 (선택)</label>
               <input id="subCustomerContact" type="text" placeholder="예: 010-0000-0000" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">수령방법</label>
+              <input id="subDeliveryMethod" type="text" placeholder="미기입 시 직접 수령, 택배 시 3천원 추가" class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
+            </div>
           </div>
-          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-sm font-bold transition-colors">
+          <button id="subSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-sm font-bold">
             구독 신청 제출하기
           </button>
         </form>
       </div>
     </section>
 
-    <!-- ADMIN VIEW (Supabase Auth Protected) -->
+    <!-- 3. MY ORDERS VIEW (Account Login Based) -->
+    <section id="storeMyView" class="hidden space-y-5">
+      <div id="myLoginGate" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-[#E8E1D9] p-6 space-y-4 shadow-2xs">
+        <div class="text-center space-y-1">
+          <h2 class="text-base font-bold text-[#231B16]">로그인하고 내 주문 확인하기</h2>
+          <p class="text-xs text-[#6B5D54]">아이디와 비밀번호로 로그인하면 주문 상태 확인·수정 및 구독 내역을 볼 수 있습니다.</p>
+        </div>
+        <div class="flex gap-1 bg-[#EFEAE2] p-1 rounded-xl">
+          <button id="authTabLoginBtn" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#231B16]">로그인</button>
+          <button id="authTabSignupBtn" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-[#6B5D54]">간편 회원가입</button>
+        </div>
+        <form id="inlineAuthForm" class="space-y-3">
+          <div id="signupNameWrap" class="hidden">
+            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">성함 (또는 카톡 닉네임) *</label>
+            <input id="authNameInput" type="text" placeholder="예: 김심박" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">아이디 (영문·숫자) *</label>
+            <input id="authIdInput" type="text" required placeholder="예: simbak" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">비밀번호 (6자리 이상) *</label>
+            <input id="authPwInput" type="password" minlength="6" required placeholder="비밀번호 6자리 이상" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" />
+          </div>
+          <p id="inlineAuthError" class="hidden text-xs text-red-600 font-medium"></p>
+          <button id="inlineAuthSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-sm font-bold">로그인</button>
+        </form>
+      </div>
+
+      <div id="myLoggedInContent" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#E8E1D9] rounded-2xl px-4 py-2.5">
+          <div class="text-xs text-[#4A3F38]">
+            <span class="font-bold text-[#9A5B32]">입금 계좌</span> · 하성훈 카카오 <strong>3333-11-2855319</strong>
+          </div>
+          <button type="button" data-action="copy-bank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#D8CBBF] hover:border-[#9A5B32] text-xs font-bold text-[#9A5B32]">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+          </button>
+        </div>
+
+        <!-- Compact 1-Row My Subscription Card with Arrows -->
+        <div id="mySubCompactCard" class="bg-white rounded-2xl border border-[#E8E1D9] px-4 py-3"></div>
+
+        <!-- My Individual Orders (3-Step) -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-[#231B16]">내 개별 주문 목록</h2>
+              <span id="myPendingCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700"></span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C4E45] cursor-pointer select-none">
+              <input id="hideDoneOrdersCheckbox" type="checkbox" class="w-3.5 h-3.5 accent-[#9A5B32] rounded" />
+              <span>수령 전 목록만 보기</span>
+            </label>
+          </div>
+          <div id="myOrderList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ADMIN VIEW -->
     <section id="adminView" class="hidden space-y-6">
       <div id="adminKpiRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 
       <div class="flex items-center gap-2 border-b border-[#E8E1D9] pb-2 overflow-x-auto">
-        <button type="button" data-admin-tab="beans" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap">원두 · 재고 관리</button>
-        <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap">주문 · 로스팅 배치표</button>
-        <button type="button" data-admin-tab="sub" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap">구독 계산 · 신청자</button>
-        <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap">가격 수식 · 기본값</button>
+        <button type="button" data-admin-tab="beans" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap">원두 · 재고 관리</button>
+        <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap">주문 · 로스팅 배치표</button>
+        <button type="button" data-admin-tab="sub" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap">구독 계산 · 신청자</button>
+        <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap">가격 수식 · 기본값</button>
       </div>
 
-      <!-- Admin Tab 1: Beans & Inventory -->
+      <!-- Admin Tab 1: Beans -->
       <div id="adminTabBeans" class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-[#231B16]">원두 카탈로그 및 생두 재고 (나라·가나다순)</h2>
-            <p class="text-xs text-[#6B5D54]">생두가와 수식은 관리자 로그인 시에만 조회되며, 손님 화면에는 최종 판매가만 공개됩니다.</p>
+            <p class="text-xs text-[#6B5D54]">생두가와 수식은 관리자 로그인 시에만 조회됩니다.</p>
           </div>
-          <button id="openAddBeanBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold transition-colors">
+          <button id="openAddBeanBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold">
             <i data-lucide="plus" class="w-4 h-4"></i> 새 원두 추가
           </button>
         </div>
@@ -222,46 +325,23 @@
         <div id="beanFormCard" class="hidden bg-white rounded-2xl border border-[#D8CBBF] p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-[#F0EAE2] pb-3">
             <h3 id="beanFormTitle" class="text-sm sm:text-base font-bold text-[#231B16]">새 원두 등록</h3>
-            <button id="closeBeanFormBtn" type="button" class="text-[#6B5D54] hover:text-[#231B16] p-1">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+            <button id="closeBeanFormBtn" type="button" class="text-[#6B5D54] hover:text-[#231B16] p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <form id="beanForm" class="space-y-4">
             <input type="hidden" id="editBeanId" value="" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">원두명 *</label>
-                <input id="fName" type="text" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label>
-                <input id="fCupNote" type="text" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두가 (1kg 기준, 원) *</label>
-                <input id="fGreenPrice" type="number" min="1000" step="100" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">보유 생두 총량 (g) *</label>
-                <input id="fStock" type="number" min="0" step="50" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">원두명 *</label><input id="fName" type="text" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label><input id="fCupNote" type="text" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두가 (1kg 기준, 원) *</label><input id="fGreenPrice" type="number" min="1000" step="100" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">보유 생두 총량 (g) *</label><input id="fStock" type="number" min="0" step="50" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
               <div>
                 <label class="block text-xs font-semibold text-[#4A3F38] mb-1">배전도</label>
                 <select id="fRoast" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl bg-white">
-                  <option value="●○○○○">●○○○○</option>
-                  <option value="●◐○○○" selected>●◐○○○</option>
-                  <option value="●●○○○">●●○○○</option>
-                  <option value="●●◐○○">●●◐○○</option>
-                  <option value="●●●○○">●●●○○</option>
-                  <option value="●●●◐○">●●●◐○</option>
-                  <option value="●●●●○">●●●●○</option>
+                  <option value="●○○○○">●○○○○</option><option value="●◐○○○" selected>●◐○○○</option><option value="●●○○○">●●○○○</option><option value="●●◐○○">●●◐○○</option><option value="●●●○○">●●●○○</option><option value="●●●◐○">●●●◐○</option><option value="●●●●○">●●●●○</option>
                 </select>
               </div>
               <div class="flex items-end pb-1">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="fPick" type="checkbox" class="w-4 h-4 accent-[#9A5B32]" />
-                  <span class="text-sm font-bold text-[#9A5B32]">★ 로스터픽 표시</span>
-                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input id="fPick" type="checkbox" class="w-4 h-4 accent-[#9A5B32]" /><span class="text-sm font-bold text-[#9A5B32]">★ 로스터픽 표시</span></label>
               </div>
             </div>
 
@@ -269,70 +349,28 @@
               <div class="text-xs font-bold text-[#231B16]">판매 용량별 활성화 &amp; 생두 소비량(g) 직접 입력</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-                      <input id="fAllow250" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 250g 판매
-                    </label>
-                    <span id="prev250" class="text-xs font-bold text-[#9A5B32]">-</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span>
-                    <input id="fUse250" type="number" min="1" step="10" value="300" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" />
-                    <span class="text-[11px] text-[#6B5D54]">g</span>
-                  </div>
+                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow250" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 250g 판매</label><span id="prev250" class="text-xs font-bold text-[#9A5B32]">-</span></div>
+                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse250" type="number" min="1" step="10" value="300" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
                 </div>
                 <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-                      <input id="fAllow350" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 350g 판매
-                    </label>
-                    <span id="prev350" class="text-xs font-bold text-[#9A5B32]">-</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span>
-                    <input id="fUse350" type="number" min="1" step="10" value="420" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" />
-                    <span class="text-[11px] text-[#6B5D54]">g</span>
-                  </div>
+                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow350" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 350g 판매</label><span id="prev350" class="text-xs font-bold text-[#9A5B32]">-</span></div>
+                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse350" type="number" min="1" step="10" value="420" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
                 </div>
                 <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-                      <input id="fAllow500" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 500g 판매
-                    </label>
-                    <span id="prev500" class="text-xs font-bold text-[#9A5B32]">-</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span>
-                    <input id="fUse500" type="number" min="1" step="10" value="600" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" />
-                    <span class="text-[11px] text-[#6B5D54]">g</span>
-                  </div>
+                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow500" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 500g 판매</label><span id="prev500" class="text-xs font-bold text-[#9A5B32]">-</span></div>
+                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse500" type="number" min="1" step="10" value="600" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
                 </div>
               </div>
               <div class="text-[11px] text-[#6B5D54] text-right">100g 기준가: <strong id="prev100" class="text-[#231B16]">-</strong></div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">로스터 코멘터리 (선택)</label>
-              <textarea id="fCommentary" rows="2" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl"></textarea>
-            </div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">로스터 코멘터리 (선택)</label><textarea id="fCommentary" rows="2" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl"></textarea></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1 border-t border-[#F0EAE2]">
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 옵션명</label>
-                <input id="fEventLabel" type="text" placeholder="예: 700g 상시 Event" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 판매량 (g)</label>
-                <input id="fEventGrams" type="number" min="0" step="50" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 생두 소비 (g)</label>
-                <input id="fEventUse" type="number" min="0" step="10" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 가격 (원)</label>
-                <input id="fEventPrice" type="number" min="0" step="1000" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 옵션명</label><input id="fEventLabel" type="text" placeholder="예: 700g 상시 Event" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 판매량 (g)</label><input id="fEventGrams" type="number" min="0" step="50" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 생두 소비 (g)</label><input id="fEventUse" type="number" min="0" step="10" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 가격 (원)</label><input id="fEventPrice" type="number" min="0" step="1000" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
@@ -345,13 +383,13 @@
         <div id="adminBeanList" class="space-y-3"></div>
       </div>
 
-      <!-- Admin Tab 2: Orders & Roasting Batches -->
+      <!-- Admin Tab 2: Orders & Batches -->
       <div id="adminTabOrders" class="hidden space-y-6">
         <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-[#231B16]">로스팅 배치 집계표</h3>
-              <p class="text-xs text-[#6B5D54]">미완료 주문을 원두별로 합산해 소요 생두량과 배치 수를 계산합니다.</p>
+              <p class="text-xs text-[#6B5D54]">주문접수·로스팅 진행 건을 원두별로 합산합니다.</p>
             </div>
             <div class="flex items-center gap-2">
               <label class="text-xs text-[#6B5D54] whitespace-nowrap">1배치 생산량:</label>
@@ -374,77 +412,45 @@
         </div>
       </div>
 
-      <!-- Admin Tab 3: Subscription Calculator & Applicants -->
+      <!-- Admin Tab 3: Subscription Rounds -->
       <div id="adminTabSub" class="hidden space-y-6">
         <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-[#231B16]">구독 원두 설정 &amp; 단가 계산기</h3>
-              <p class="text-xs text-[#6B5D54]">천 원 단위 올림 자동 계산 + ▼/▲ 버튼으로 1,000원 단위 수동 조정 가능합니다.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F0EAE2]">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-[#4A3F38]">회차 선택:</label>
+              <select id="adminSubRoundSelect" class="px-3 py-1.5 text-xs sm:text-sm font-bold border border-[#D8CBBF] rounded-xl bg-[#FAF8F5] text-[#231B16]"></select>
+              <button id="createNewRoundBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs font-bold">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 새 회차 추가
+              </button>
             </div>
-            <button id="publishSubBtn" type="button" class="px-4 py-2 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-xs font-bold">
-              저장 및 구독 페이지 반영
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="toggleSubClosedBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors"></button>
+              <button id="publishSubBtn" type="button" class="px-4 py-2 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-xs font-bold">저장 및 반영</button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">기간 (예: 26.08)</label>
-              <input id="subPeriodInput" type="text" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">마진 계수 (기본 0.3)</label>
-              <input id="subLossRateInput" type="number" min="0" max="1" step="0.05" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">3명 시 제공량 (g)</label>
-              <input id="subGrams3Input" type="number" min="50" step="10" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">4명 시 제공량 (g)</label>
-              <input id="subGrams4Input" type="number" min="50" step="10" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">년.월 (예: 26.12, 27.2)</label><input id="subPeriodInput" type="text" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">회차 (#N)</label><input id="subRoundNumInput" type="number" readonly class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl bg-[#FAF8F5]" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">마진 계수 (기본 0.3)</label><input id="subLossRateInput" type="number" min="0" max="1" step="0.05" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">3명 시 제공량 (g)</label><input id="subGrams3Input" type="number" min="50" step="10" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">4명 시 제공량 (g)</label><input id="subGrams4Input" type="number" min="50" step="10" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-[#FAF8F5] rounded-2xl border border-[#EFEAE2] p-4 space-y-3">
-              <div class="text-xs font-bold text-[#9A5B32]">구독 원두 A</div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">원두명</label>
-                <input id="subAName" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label>
-                <input id="subACupNote" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">생두가 (원)</label>
-                <input id="subBeanA" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">로스터 코멘터리</label>
-                <textarea id="subACommentary" rows="2" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl"></textarea>
-              </div>
+              <div class="text-xs font-bold text-[#9A5B32]">제공 원두 A</div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">원두명</label><input id="subAName" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label><input id="subACupNote" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">생두가 (원)</label><input id="subBeanA" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">로스터 코멘터리</label><textarea id="subACommentary" rows="2" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl"></textarea></div>
             </div>
-
             <div class="bg-[#FAF8F5] rounded-2xl border border-[#EFEAE2] p-4 space-y-3">
-              <div class="text-xs font-bold text-[#9A5B32]">구독 원두 B</div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">원두명</label>
-                <input id="subBName" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label>
-                <input id="subBCupNote" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">생두가 (원)</label>
-                <input id="subBeanB" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">로스터 코멘터리</label>
-                <textarea id="subBCommentary" rows="2" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl"></textarea>
-              </div>
+              <div class="text-xs font-bold text-[#9A5B32]">제공 원두 B</div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">원두명</label><input id="subBName" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label><input id="subBCupNote" type="text" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">생두가 (원)</label><input id="subBeanB" type="number" min="0" step="500" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] font-semibold text-[#4A3F38] mb-1">로스터 코멘터리</label><textarea id="subBCommentary" rows="2" class="w-full px-3 py-2 text-sm bg-white border border-[#E8E1D9] rounded-xl"></textarea></div>
             </div>
           </div>
 
@@ -460,7 +466,7 @@
         </div>
       </div>
 
-      <!-- Admin Tab 4: Formula Settings -->
+      <!-- Admin Tab 4: Settings -->
       <div id="adminTabSettings" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-4">
           <div>
@@ -468,47 +474,25 @@
             <p class="text-xs text-[#6B5D54] mt-0.5">저장 즉시 서버(Supabase) 계산식에 반영됩니다.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두 마진 계수 (기본 0.35)</label>
-              <input id="setMarginRate" type="number" step="0.01" min="0" max="2" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">최소 마진 (원)</label>
-              <input id="setMinMargin" type="number" step="1000" min="0" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#4A3F38] mb-1">최대 마진 (원)</label>
-              <input id="setMaxMargin" type="number" step="1000" min="0" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" />
-            </div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두 마진 계수 (기본 0.35)</label><input id="setMarginRate" type="number" step="0.01" min="0" max="2" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">최소 마진 (원)</label><input id="setMinMargin" type="number" step="1000" min="0" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+            <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">최대 마진 (원)</label><input id="setMaxMargin" type="number" step="1000" min="0" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
           </div>
           <div class="pt-3 border-t border-[#F0EAE2] space-y-2">
             <div class="text-xs font-bold text-[#231B16]">새 원두 추가 시 기본 생두 소비량 (g)</div>
             <div class="grid grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] text-[#6B5D54] mb-1">250g 판매 시 (g)</label>
-                <input id="setDefUse250" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-[#6B5D54] mb-1">350g 판매 시 (g)</label>
-                <input id="setDefUse350" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-[#6B5D54] mb-1">500g 판매 시 (g)</label>
-                <input id="setDefUse500" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" />
-              </div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">250g 판매 시 (g)</label><input id="setDefUse250" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">350g 판매 시 (g)</label><input id="setDefUse350" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">500g 판매 시 (g)</label><input id="setDefUse500" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
             </div>
           </div>
-          <div class="flex justify-end">
-            <button id="saveFormulaBtn" type="button" class="px-5 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold">
-              설정 저장하기
-            </button>
-          </div>
+          <div class="flex justify-end"><button id="saveFormulaBtn" type="button" class="px-5 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold">설정 저장하기</button></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Sticky Bottom Cart Bar -->
+  <!-- Sticky Cart Bar -->
   <div id="cartStickyBar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E8E1D9] shadow-lg">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0">
@@ -518,33 +502,25 @@
         </div>
         <p id="cartSummarySub" class="text-[11px] text-[#6B5D54] truncate mt-0.5"></p>
       </div>
-      <button id="openCheckoutBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-bold shrink-0">
-        주문서 작성하기
-      </button>
+      <button id="openCheckoutBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-bold shrink-0">주문서 작성하기</button>
     </div>
   </div>
 
-  <!-- Admin Login Modal (Supabase Auth) -->
+  <!-- Admin Login Modal -->
   <div id="adminAuthModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#F5EDE4] text-[#9A5B32] flex items-center justify-center">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-          </span>
+          <span class="w-8 h-8 rounded-xl bg-[#F5EDE4] text-[#9A5B32] flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4"></i></span>
           <h3 class="text-sm font-bold text-[#231B16]">관리자 로그인</h3>
         </div>
-        <button id="closeAuthModalBtn" type="button" class="p-1 text-[#6B5D54] hover:text-[#231B16]">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button id="closeAuthModalBtn" type="button" class="p-1 text-[#6B5D54] hover:text-[#231B16]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form id="adminAuthForm" class="space-y-3">
-        <input id="adminEmailInput" type="email" required placeholder="관리자 이메일" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
-        <input id="adminPassInput" type="password" required placeholder="비밀번호" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
+        <input id="adminEmailInput" type="email" required placeholder="관리자 이메일" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" />
+        <input id="adminPassInput" type="password" required placeholder="비밀번호" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" />
         <p id="adminAuthError" class="hidden text-xs text-red-600 font-medium"></p>
-        <button id="adminLoginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-sm font-bold">
-          로그인
-        </button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-sm font-bold">로그인</button>
       </form>
     </div>
   </div>
@@ -554,9 +530,7 @@
     <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-[#EFEAE2] flex items-center justify-between">
         <h3 class="text-base font-bold text-[#231B16]">원두 주문서 확인</h3>
-        <button id="closeCheckoutBtn" type="button" class="p-1 text-[#6B5D54] hover:text-[#231B16]">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button id="closeCheckoutBtn" type="button" class="p-1 text-[#6B5D54] hover:text-[#231B16]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="checkoutForm" class="overflow-y-auto p-5 space-y-4">
         <div id="checkoutItemsList" class="space-y-2.5"></div>
@@ -564,41 +538,49 @@
           <span class="text-sm font-semibold text-[#4A3F38]">총 결제 예정 금액</span>
           <span id="checkoutTotalPrice" class="text-lg font-bold text-[#9A5B32]">0원</span>
         </div>
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">주문자 성함 (또는 카톡 닉네임) *</label>
-            <input id="orderCustomerName" type="text" required placeholder="예: 김심박" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
+
+        <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-[#8C7B70]">입금 계좌</div>
+            <div class="text-xs sm:text-sm font-bold text-[#231B16] truncate">하성훈 카카오 3333-11-2855319</div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">연락처 (선택)</label>
-            <input id="orderCustomerContact" type="text" placeholder="예: 010-0000-0000" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#4A3F38] mb-1">요청 메모 (선택)</label>
-            <input id="orderMemo" type="text" placeholder="예: 수령 일정, 기타 요청사항 등" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl focus:outline-none focus:border-[#9A5B32]" />
-          </div>
+          <button type="button" data-action="copy-bank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-[#D8CBBF] hover:border-[#9A5B32] text-xs font-bold text-[#9A5B32] shrink-0">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+          </button>
         </div>
-        <button id="checkoutSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-sm font-bold">
-          주문 제출하기
-        </button>
+
+        <div class="space-y-3">
+          <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">주문자 성함 (또는 카톡 닉네임) *</label><input id="orderCustomerName" type="text" required placeholder="예: 김심박" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">연락처 (선택)</label><input id="orderCustomerContact" type="text" placeholder="예: 010-0000-0000" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">수령방법</label><input id="orderDeliveryMethod" type="text" placeholder="미기입 시 직접 수령, 택배 시 3천원 추가" class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+          <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">요청 메모 (선택)</label><input id="orderMemo" type="text" placeholder="예: 수령 일정, 기타 요청사항 등" class="w-full px-3.5 py-2.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+        </div>
+        <button id="checkoutSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-sm font-bold">주문 제출하기</button>
       </form>
     </div>
   </div>
 
-  <!-- Order / Subscription Success Modal -->
+  <!-- Success Modal -->
   <div id="orderSuccessModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
-      </div>
+      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto"><i data-lucide="check-circle-2" class="w-7 h-7"></i></div>
       <div class="text-center">
         <h3 id="successModalTitle" class="text-lg font-bold text-[#231B16]">접수가 완료되었습니다!</h3>
-        <p id="successModalDesc" class="text-xs text-[#6B5D54] mt-1">아래 내역을 복사해 카톡으로 보내주시면 더 빠르게 확인할 수 있습니다.</p>
+        <p class="text-xs sm:text-sm font-semibold text-[#9A5B32] mt-1">입금 확인되면 주문서 확인 후 진행됩니다.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl px-3.5 py-2.5">
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-[#8C7B70]">입금 계좌</div>
+          <div class="text-xs font-bold text-[#231B16] truncate">하성훈 카카오 3333-11-2855319</div>
+        </div>
+        <button type="button" data-action="copy-bank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8CBBF] text-xs font-bold text-[#9A5B32] shrink-0">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+        </button>
       </div>
       <pre id="orderReceiptText" class="bg-[#FAF8F5] border border-[#EFEAE2] rounded-xl p-3.5 text-xs text-[#231B16] whitespace-pre-wrap font-sans leading-relaxed"></pre>
       <div class="flex gap-2">
-        <button id="copyReceiptBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#F5EDE4] hover:bg-[#EADBC9] text-[#9A5B32] text-xs sm:text-sm font-bold">카톡 전송용 복사</button>
-        <button id="closeSuccessBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-bold">확인</button>
+        <button id="copyReceiptBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#F5EDE4] text-[#9A5B32] text-xs sm:text-sm font-bold">카톡 전송용 복사</button>
+        <button id="closeSuccessBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#231B16] text-white text-xs sm:text-sm font-bold">확인</button>
       </div>
     </div>
   </div>
@@ -619,78 +601,116 @@
 
   <script>
     (function () {
-      // ============================================================
-      // ▼ 아래 2줄에 본인 Supabase Project URL과 anon public key만 붙여넣으세요!
-      // ============================================================
-      const SUPABASE_URL = 'https://xydqxacvplofykhtggei.supabase.co/';
+      const SUPABASE_URL = 'https://xydqxacvplofykhtggei.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_PG0T6MGgoSXMulEbJTASnA_iefjdzzw';
-      // ============================================================
+      const BANK_NUM = '3333-11-2855319';
+      const BANK_STR = '하성훈 카카오 3333-11-2855319';
 
-      const isConfigured = SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.includes('여기에_');
-      const sb = isConfigured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      let state = {
+      const state = {
         mode: 'store',
         storePage: 'beans',
-        isAdmin: false,
-        adminTab: 'beans',
         storeFilter: 'all',
         onlyAvailable: true,
         storeSearch: '',
         noticeOpen: false,
+        subGuideOpen: false,
+        authTab: 'login',
+        hideDoneOrders: false,
+        adminTab: 'beans',
+        sessionUser: null,
+        isAdmin: false,
         publicBeans: [],
-        publicSub: null,
+        publicSubRounds: [],
+        currentSubRoundIdx: 0,
+        cart: {},
+        myOrders: [],
+        mySubs: [],
+        mySubIdx: 0,
+        editingOrderId: null,
+        editDraft: null,
+        editingSubId: null,
+        settings: { margin_rate: 0.35, min_margin: 10000, max_margin: 30000, default_use_250: 300, default_use_350: 420, default_use_500: 600, batch_size_grams: 420 },
         adminBeans: [],
         adminOrders: [],
-        adminSubConfig: null,
-        adminSubApplicants: [],
-        settings: { margin_rate: 0.35, min_margin: 10000, max_margin: 30000, default_use_250: 300, default_use_350: 420, default_use_500: 600, batch_size_grams: 420 },
-        cart: {}
+        adminSubRounds: [],
+        selectedAdminRoundId: null,
+        adminSubApplicants: []
       };
 
       let pendingConfirmCallback = null;
 
-      function formatWon(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
-      function formatSignedWon(n) { const num = Number(n) || 0; return (num >= 0 ? '+' : '-') + Math.abs(num).toLocaleString('ko-KR') + '원'; }
-      function formatDate(iso) {
-        if (!iso) return '';
-        const d = new Date(iso);
-        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      function formatWon(n) { return (Math.round(Number(n) || 0)).toLocaleString('ko-KR') + '원'; }
+      function formatSignedWon(n) { const v = Math.round(Number(n) || 0); return (v >= 0 ? '+' : '-') + Math.abs(v).toLocaleString('ko-KR') + '원'; }
+      function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      function formatDate(iso) { const d = new Date(iso); const p = n => String(n).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+      function formatRoundLabel(r) { return r ? `${r.period || '26.12'} #${r.round_number || 1}` : '26.12 #1'; }
+      function getUserDisplayName() {
+        if (!state.sessionUser) return '';
+        const meta = state.sessionUser.user_metadata || {};
+        return meta.display_name || (state.sessionUser.email || '').split('@')[0];
       }
-      function escapeHtml(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      function toAuthEmail(idOrEmail) {
+        const s = idOrEmail.trim().toLowerCase();
+        return s.includes('@') ? s : `${s}@phcoffeelab.local`;
       }
+      function getOrderStepMeta(status) {
+        if (status === 'roasting') return { label: '2. 로스팅 진행', badgeClass: 'bg-blue-50 text-blue-700 border border-blue-200' };
+        if (status === 'done') return { label: '3. 수령 완료', badgeClass: 'bg-stone-300 text-stone-700' };
+        if (status === 'cancelled') return { label: '취소됨', badgeClass: 'bg-stone-200 text-stone-600' };
+        return { label: '1. 주문접수', badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200' };
+      }
+
       function showToast(msg) {
-        const c = document.getElementById('toastContainer');
+        const box = document.getElementById('toastContainer');
         const el = document.createElement('div');
-        el.className = 'toast-enter bg-[#231B16] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg';
+        el.className = 'toast-enter bg-[#231B16] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap';
         el.textContent = msg;
-        c.innerHTML = '';
-        c.appendChild(el);
-        setTimeout(() => { if (c.contains(el)) c.removeChild(el); }, 2500);
+        box.innerHTML = ''; box.appendChild(el);
+        setTimeout(() => { if (box.contains(el)) el.remove(); }, 2600);
       }
-      function copyToClipboard(text, msg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
-        } else { fallbackCopy(text, msg); }
+
+      function copyToClipboard(txt, msg) {
+        const execCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '0';
+          ta.style.width = '2em';
+          ta.style.height = '2em';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, txt.length);
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        };
+        if (execCopy()) {
+          showToast(msg);
+          return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(txt)
+            .then(() => showToast(msg))
+            .catch(() => showToast('계좌번호: ' + txt + ' (직접 복사해 주세요)'));
+        } else {
+          showToast('계좌번호: ' + txt + ' (직접 복사해 주세요)');
+        }
       }
-      function fallbackCopy(text, msg) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('복사에 실패했습니다.'); }
-        document.body.removeChild(ta);
-      }
+
       function openConfirm(title, message, onOk) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
         pendingConfirmCallback = onOk;
         document.getElementById('confirmModal').classList.remove('hidden');
       }
-      function closeConfirm() {
-        document.getElementById('confirmModal').classList.add('hidden');
-        pendingConfirmCallback = null;
-      }
+      function closeConfirm() { document.getElementById('confirmModal').classList.add('hidden'); pendingConfirmCallback = null; }
 
       function calcPricesLocal(gp, s) {
         const g = Number(gp) || 0;
@@ -698,64 +718,87 @@
         const m = Math.min(s.max_margin, Math.max(s.min_margin, g * s.margin_rate));
         const p100 = Math.floor(((g + m) / 7) / 200) * 200;
         const p500 = p100 * 5;
-        const p250 = Math.round((p500 / 2 + 3000) / 1000) * 1000;
+        const p250 = Math.round(((p500 / 2) + 3000) / 1000) * 1000;
         const p350 = Math.round(((p250 + p500) / 2) / 1000) * 1000;
         return { p100, p250, p350, p500 };
       }
 
       function calcSubMetricsLocal(c) {
-        const gA = Number(c.bean_a_green_price) || 0;
-        const gB = Number(c.bean_b_green_price) || 0;
-        const vals = [gA, gB].filter(v => v > 0);
-        const sumGreen = vals.reduce((a, v) => a + v, 0);
-        const sumMargin = vals.map(v => Math.min(c.max_margin, Math.max(c.min_margin, v * c.loss_rate))).reduce((a, v) => a + v, 0);
-        const totalCost = sumGreen + sumMargin;
+        const a = Number(c.bean_a_green_price) || 0, b = Number(c.bean_b_green_price) || 0;
+        const lr = Number(c.loss_rate) || 0.3, minM = Number(c.min_margin) || 10000, maxM = Number(c.max_margin) || 30000;
+        const mA = a > 0 ? Math.min(maxM, Math.max(minM, a * lr)) : 0;
+        const mB = b > 0 ? Math.min(maxM, Math.max(minM, b * lr)) : 0;
+        const sumGreen = a + b, sumMargin = mA + mB, totalCost = sumGreen + sumMargin;
         const fee3 = Math.max(0, Math.ceil((totalCost / 3) / 1000) * 1000 + (Number(c.fee3_offset) || 0));
         const fee4 = Math.max(0, Math.ceil((totalCost / 4) / 1000) * 1000 + (Number(c.fee4_offset) || 0));
-        return {
-          sumGreen, sumMargin, totalCost, fee3, fee4,
-          netProfit3: fee3 * 3 - sumGreen, netProfit4: fee4 * 4 - sumGreen,
-          diff3: fee3 * 3 - totalCost, diff4: fee4 * 4 - totalCost,
-          eff3: Math.round((totalCost * c.grams3) / 100 / 7), eff4: Math.round((totalCost * c.grams4) / 100 / 7)
-        };
+        const g3 = Number(c.grams3) || 220, g4 = Number(c.grams4) || 160;
+        return { sumGreen, sumMargin, totalCost, fee3, fee4, eff3: Math.round((totalCost / 2000) * (g3 * 2)), eff4: Math.round((totalCost / 2000) * (g4 * 2)), netProfit3: fee3 * 3 - sumGreen, netProfit4: fee4 * 4 - sumGreen, diff3: fee3 * 3 - totalCost, diff4: fee4 * 4 - totalCost };
       }
 
-      // DATA FETCHING
-      async function loadPublicData() {
-        if (!sb) {
-          document.getElementById('setupBanner').classList.remove('hidden');
-          document.getElementById('loadingState').textContent = 'Supabase URL과 anon key를 index.html 상단에 입력해 주세요.';
-          return;
+      function getActiveAdminRound() {
+        if (!state.adminSubRounds.length) return null;
+        return state.adminSubRounds.find(r => r.id === state.selectedAdminRoundId) || state.adminSubRounds[state.adminSubRounds.length - 1];
+      }
+
+      // DATA LOADERS
+      async function refreshAuthStatus() {
+        const { data } = await sb.auth.getSession();
+        state.sessionUser = data && data.session ? data.session.user : null;
+        if (state.sessionUser) {
+          const { data: adminFlag } = await sb.rpc('is_admin');
+          state.isAdmin = Boolean(adminFlag);
+        } else {
+          state.isAdmin = false;
         }
+      }
+
+      async function loadPublicData() {
         try {
-          const [beansRes, subRes] = await Promise.all([
+          const [beansRes, roundsRes] = await Promise.all([
             sb.from('public_beans').select('*'),
-            sb.from('public_sub_config').select('*').single()
+            sb.from('public_sub_rounds').select('*').order('round_number', { ascending: true })
           ]);
           if (beansRes.error) throw beansRes.error;
           state.publicBeans = (beansRes.data || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-          state.publicSub = subRes.data || null;
+          state.publicSubRounds = roundsRes.data || [];
+          state.currentSubRoundIdx = Math.max(0, state.publicSubRounds.length - 1);
           document.getElementById('loadingState').classList.add('hidden');
+          if (state.sessionUser && !state.isAdmin) await loadMyData(false);
           renderAll();
         } catch (err) {
           document.getElementById('loadingState').textContent = '데이터를 불러오지 못했습니다: ' + (err.message || err);
         }
       }
 
+      async function loadMyData(shouldRender = true) {
+        if (!state.sessionUser) { state.myOrders = []; state.mySubs = []; if (shouldRender) renderAll(); return; }
+        const [ordRes, subRes] = await Promise.all([
+          sb.from('orders').select('*').eq('user_id', state.sessionUser.id).order('created_at', { ascending: false }),
+          sb.from('sub_applicants').select('*').eq('user_id', state.sessionUser.id).order('created_at', { ascending: false })
+        ]);
+        state.myOrders = ordRes.data || [];
+        state.mySubs = subRes.data || [];
+        if (shouldRender) renderAll();
+      }
+
       async function loadAdminData() {
-        if (!sb || !state.isAdmin) return;
+        if (!state.isAdmin) return;
         try {
-          const [setRes, beansRes, ordRes, subCfgRes, subAppRes] = await Promise.all([
+          const [setRes, beansRes, ordRes, roundsRes, subAppRes] = await Promise.all([
             sb.from('app_settings').select('*').eq('id', 1).single(),
             sb.from('beans').select('*'),
             sb.from('orders').select('*').order('created_at', { ascending: false }),
-            sb.from('sub_config').select('*').eq('id', 1).single(),
+            sb.from('sub_rounds').select('*').order('round_number', { ascending: true }),
             sb.from('sub_applicants').select('*').order('created_at', { ascending: false })
           ]);
           if (setRes.data) state.settings = setRes.data;
           state.adminBeans = (beansRes.data || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
           state.adminOrders = ordRes.data || [];
-          state.adminSubConfig = subCfgRes.data || null;
+          state.adminSubRounds = roundsRes.data || [];
+          if (!state.selectedAdminRoundId || !state.adminSubRounds.some(r => r.id === state.selectedAdminRoundId)) {
+            const latest = state.adminSubRounds[state.adminSubRounds.length - 1];
+            state.selectedAdminRoundId = latest ? latest.id : null;
+          }
           state.adminSubApplicants = subAppRes.data || [];
           renderAll();
         } catch (err) {
@@ -768,45 +811,42 @@
         if (b.allow_250) opts.push({ key: 's250', label: '250g', grams: 250, price: b.price_250, canOrder: b.can_order_250, maxQty: b.max_qty_250, isEvent: false });
         if (b.allow_350) opts.push({ key: 's350', label: '350g', grams: 350, price: b.price_350, canOrder: b.can_order_350, maxQty: b.max_qty_350, isEvent: false });
         if (b.allow_500) opts.push({ key: 's500', label: '500g', grams: 500, price: b.price_500, canOrder: b.can_order_500, maxQty: b.max_qty_500, isEvent: false });
-        if (b.event_label && b.event_grams > 0 && b.event_price > 0) {
-          opts.push({ key: 'event', label: b.event_label, grams: b.event_grams, price: b.event_price, canOrder: b.can_order_event, maxQty: b.max_qty_event, isEvent: true });
-        }
+        if (b.event_label && b.event_grams > 0 && b.event_price > 0) opts.push({ key: 'event', label: b.event_label, grams: b.event_grams, price: b.event_price, canOrder: b.can_order_event, maxQty: b.max_qty_event, isEvent: true });
         return opts;
       }
 
       // RENDERING
       function renderAll() {
         const showAdmin = state.mode === 'admin' && state.isAdmin;
+        const isCustomerLoggedIn = Boolean(state.sessionUser) && !showAdmin;
         document.getElementById('navStoreBtn').classList.toggle('hidden', !showAdmin);
         document.getElementById('adminLogoutBtn').classList.toggle('hidden', !showAdmin);
         document.getElementById('navAdminBtn').classList.toggle('hidden', showAdmin);
         document.getElementById('storeTopTabs').classList.toggle('hidden', showAdmin);
+        document.getElementById('customerLoginBtn').classList.toggle('hidden', showAdmin || isCustomerLoggedIn);
+        document.getElementById('customerUserPill').classList.toggle('hidden', !isCustomerLoggedIn);
+        if (isCustomerLoggedIn) document.getElementById('customerUserNameText').textContent = getUserDisplayName();
 
-        const tabBeans = document.getElementById('tabBeansBtn');
-        const tabSub = document.getElementById('tabSubBtn');
-        if (state.storePage === 'beans') {
-          tabBeans.className = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#231B16] shadow-xs transition-all';
-          tabSub.className = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-[#6B5D54] hover:text-[#231B16] transition-all';
-        } else {
-          tabSub.className = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#231B16] shadow-xs transition-all';
-          tabBeans.className = 'px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-[#6B5D54] hover:text-[#231B16] transition-all';
-        }
+        [['tabBeansBtn', 'beans'], ['tabSubBtn', 'sub'], ['tabMyBtn', 'my']].forEach(([id, key]) => {
+          const active = state.storePage === key;
+          document.getElementById(id).className = active
+            ? 'px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-[#231B16] shadow-xs transition-all'
+            : 'px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-[#6B5D54] hover:text-[#231B16] transition-all';
+        });
 
         if (!showAdmin) {
           document.getElementById('adminView').classList.add('hidden');
           document.getElementById('storeBeansView').classList.toggle('hidden', state.storePage !== 'beans');
           document.getElementById('storeSubView').classList.toggle('hidden', state.storePage !== 'sub');
-          if (state.storePage === 'beans') {
-            renderStoreFilters();
-            renderStoreBeans();
-            renderCartBar();
-          } else {
-            document.getElementById('cartStickyBar').classList.add('hidden');
-            renderPublicSub();
-          }
+          document.getElementById('storeMyView').classList.toggle('hidden', state.storePage !== 'my');
+          if (state.storePage === 'beans') { renderStoreFilters(); renderStoreBeans(); renderCartBar(); }
+          else document.getElementById('cartStickyBar').classList.add('hidden');
+          if (state.storePage === 'sub') renderPublicSub();
+          if (state.storePage === 'my') renderMyView();
         } else {
           document.getElementById('storeBeansView').classList.add('hidden');
           document.getElementById('storeSubView').classList.add('hidden');
+          document.getElementById('storeMyView').classList.add('hidden');
           document.getElementById('cartStickyBar').classList.add('hidden');
           document.getElementById('adminView').classList.remove('hidden');
           renderAdminKpis();
@@ -854,30 +894,18 @@
 
           const optsHtml = options.map(opt => {
             const cartKey = `${bean.id}__${opt.key}`;
-            const cartItem = state.cart[cartKey];
-            const qty = cartItem ? cartItem.qty : 0;
+            const qty = state.cart[cartKey] ? state.cart[cartKey].qty : 0;
             const disabled = !opt.canOrder;
             const canAddMore = opt.canOrder && qty < opt.maxQty;
-
             return `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${qty > 0 ? 'border-[#9A5B32] bg-[#FBF6F0]' : disabled ? 'border-[#EFEAE2] bg-[#FAF8F5] opacity-55' : 'border-[#EFEAE2] bg-white hover:border-[#D4C3B4]'}">
                 <button type="button" data-action="toggle-opt" data-bean-id="${bean.id}" data-opt-key="${opt.key}" ${disabled ? 'disabled' : ''} class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-                  <span class="w-4 h-4 rounded flex items-center justify-center border shrink-0 ${qty > 0 ? 'bg-[#9A5B32] border-[#9A5B32] text-white' : 'border-[#C9BDB3] bg-white'}">
-                    ${qty > 0 ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-                  </span>
-                  <span class="text-xs font-semibold ${opt.isEvent ? 'text-[#9A5B32]' : 'text-[#231B16]'} truncate">
-                    ${escapeHtml(opt.label)}${disabled && !bean.is_sold_out ? ' <span class="text-[10px] font-normal text-[#8C7B70]">(재고 부족)</span>' : ''}
-                  </span>
+                  <span class="w-4 h-4 rounded flex items-center justify-center border shrink-0 ${qty > 0 ? 'bg-[#9A5B32] border-[#9A5B32] text-white' : 'border-[#C9BDB3] bg-white'}">${qty > 0 ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</span>
+                  <span class="text-xs font-semibold ${opt.isEvent ? 'text-[#9A5B32]' : 'text-[#231B16]'} truncate">${escapeHtml(opt.label)}${disabled && !bean.is_sold_out ? ' <span class="text-[10px] font-normal text-[#8C7B70]">(재고 부족)</span>' : ''}</span>
                 </button>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-xs font-bold text-[#231B16]">${formatWon(opt.price)}</span>
-                  ${qty > 0 ? `
-                    <div class="flex items-center bg-white border border-[#D8CBBF] rounded-lg overflow-hidden">
-                      <button type="button" data-action="dec-opt" data-cart-key="${cartKey}" class="w-6 h-6 flex items-center justify-center text-xs font-bold">-</button>
-                      <span class="w-6 text-center text-xs font-bold">${qty}</span>
-                      <button type="button" data-action="inc-opt" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 flex items-center justify-center text-xs font-bold disabled:opacity-35">+</button>
-                    </div>
-                  ` : ''}
+                  ${qty > 0 ? `<div class="flex items-center bg-white border border-[#D8CBBF] rounded-lg overflow-hidden"><button type="button" data-action="dec-opt" data-cart-key="${cartKey}" class="w-6 h-6 text-xs font-bold">-</button><span class="w-6 text-center text-xs font-bold">${qty}</span><button type="button" data-action="inc-opt" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 text-xs font-bold disabled:opacity-35">+</button></div>` : ''}
                 </div>
               </div>
             `;
@@ -913,11 +941,31 @@
       }
 
       function renderPublicSub() {
-        const s = state.publicSub;
-        if (!s) return;
-        document.getElementById('subMonthBadge').textContent = `${s.period || '이달'} 기준`;
+        const rounds = state.publicSubRounds;
+        if (!rounds.length) return;
+        const idx = Math.max(0, Math.min(state.currentSubRoundIdx, rounds.length - 1));
+        state.currentSubRoundIdx = idx;
+        const s = rounds[idx];
+        const isLatest = idx === rounds.length - 1;
+        const isClosed = Boolean(s.is_closed) || !isLatest;
+
+        document.getElementById('subMonthBadge').textContent = formatRoundLabel(s);
+        document.getElementById('subPrevRoundBtn').disabled = idx <= 0;
+        document.getElementById('subNextRoundBtn').disabled = idx >= rounds.length - 1;
+        document.getElementById('subGoLatestBtn').classList.toggle('hidden', isLatest);
+        document.getElementById('subClosedBadge').classList.toggle('hidden', !isClosed);
         document.getElementById('subPublicPrice3').textContent = formatWon(s.fee3);
         document.getElementById('subPublicPrice4').textContent = formatWon(s.fee4);
+
+        const scrollBtn = document.getElementById('scrollToSubFormBtn');
+        scrollBtn.disabled = isClosed;
+        scrollBtn.textContent = isClosed ? '구독 마감' : '구독 신청하기';
+        document.getElementById('subClosedNotice').classList.toggle('hidden', !isClosed);
+        document.getElementById('subApplyForm').classList.toggle('hidden', isClosed);
+
+        if (state.sessionUser && !document.getElementById('subCustomerName').value) {
+          document.getElementById('subCustomerName').value = getUserDisplayName();
+        }
 
         const list = [
           { tag: '원두 A', name: s.bean_a_name, cupNote: s.bean_a_cup_note, commentary: s.bean_a_commentary },
@@ -938,10 +986,131 @@
         }).join('');
       }
 
+      function renderMyView() {
+        const loggedIn = Boolean(state.sessionUser);
+        document.getElementById('myLoginGate').classList.toggle('hidden', loggedIn);
+        document.getElementById('myLoggedInContent').classList.toggle('hidden', !loggedIn);
+        if (!loggedIn) return;
+
+        // Compact 1-Row My Subscription Card with Arrows (No bean info)
+        const subCard = document.getElementById('mySubCompactCard');
+        if (!state.mySubs.length) {
+          subCard.innerHTML = `<div class="flex items-center justify-between text-xs text-[#8C7B70]"><span class="font-bold text-[#231B16]">내 구독</span><span>신청한 구독 내역이 없습니다.</span></div>`;
+        } else {
+          state.mySubIdx = Math.max(0, Math.min(state.mySubIdx, state.mySubs.length - 1));
+          const a = state.mySubs[state.mySubIdx];
+          const round = state.publicSubRounds.find(r => r.id === a.round_id);
+          const isClosed = round ? round.is_closed : false;
+          const isEditing = state.editingSubId === a.id;
+
+          if (isEditing) {
+            subCard.innerHTML = `
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-[#9A5B32]">${escapeHtml(a.period)} 수령방법</span>
+                <input id="editSubDel" type="text" value="${escapeHtml(a.delivery_method || '직접 수령')}" placeholder="미기입 시 직접 수령, 택배 시 3천원 추가" class="flex-1 min-w-[180px] px-3 py-1.5 text-xs border border-[#D8CBBF] rounded-lg" />
+                <button type="button" data-action="save-edit-sub" data-sub-id="${a.id}" class="px-3 py-1.5 rounded-lg bg-[#9A5B32] text-white text-xs font-bold">저장</button>
+                <button type="button" data-action="cancel-edit-sub" class="px-2 py-1.5 text-xs text-[#6B5D54]">취소</button>
+              </div>
+            `;
+          } else {
+            subCard.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2 ${isClosed ? 'opacity-65' : ''}">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-[#6B5D54]">내 구독</span>
+                  <div class="inline-flex items-center gap-0.5 bg-[#FAF8F5] border border-[#E8E1D9] rounded-lg p-0.5">
+                    <button type="button" data-action="my-sub-prev" ${state.mySubIdx >= state.mySubs.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded flex items-center justify-center hover:bg-white disabled:opacity-30"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                    <span class="px-2 text-xs font-bold text-[#231B16]">${escapeHtml(a.period)}</span>
+                    <button type="button" data-action="my-sub-next" ${state.mySubIdx <= 0 ? 'disabled' : ''} class="w-6 h-6 rounded flex items-center justify-center hover:bg-white disabled:opacity-30"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${a.confirmed ? '참여 확정' : '신청 대기'}</span>
+                  ${isClosed ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600">마감</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 text-xs text-[#5C4E45]">
+                  <span>수령: <strong class="text-[#231B16]">${escapeHtml(a.delivery_method || '직접 수령')}</strong></span>
+                  ${!a.confirmed && !isClosed ? `
+                    <button type="button" data-action="start-edit-sub" data-sub-id="${a.id}" class="px-2 py-1 rounded-lg bg-[#F5EDE4] text-[#9A5B32] text-[11px] font-bold">수정</button>
+                    <button type="button" data-action="cancel-sub" data-sub-id="${a.id}" class="px-2 py-1 rounded-lg border border-red-200 text-red-700 text-[11px] font-semibold">취소</button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        const allMyOrders = state.myOrders.filter(o => o.status !== 'cancelled');
+        const activeCount = allMyOrders.filter(o => o.status !== 'done').length;
+        document.getElementById('myPendingCountBadge').textContent = `수령 전 ${activeCount}건`;
+        document.getElementById('hideDoneOrdersCheckbox').checked = state.hideDoneOrders;
+
+        const visibleOrders = state.hideDoneOrders ? allMyOrders.filter(o => o.status !== 'done') : allMyOrders;
+        document.getElementById('myOrderList').innerHTML = visibleOrders.length === 0
+          ? `<div class="bg-white rounded-2xl border border-[#E8E1D9] p-8 text-center text-xs text-[#8C7B70]">수령 전 주문이 없습니다.</div>`
+          : visibleOrders.map(o => {
+            const isDone = o.status === 'done';
+            const canEdit = o.status === 'pending';
+            const step = getOrderStepMeta(o.status);
+            const isEditing = state.editingOrderId === o.id && state.editDraft;
+
+            if (isEditing) {
+              const draftTotal = state.editDraft.items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+              return `
+                <div class="bg-[#FAF8F5] rounded-2xl border-2 border-[#9A5B32] p-4 space-y-3">
+                  <div class="flex justify-between items-center"><span class="text-xs font-bold text-[#9A5B32]">주문서 수정 중</span><button type="button" data-action="cancel-edit-order" class="text-xs text-[#6B5D54]">취소</button></div>
+                  <div class="space-y-2">
+                    ${state.editDraft.items.map((item, idx) => `
+                      <div class="flex items-center justify-between gap-2 bg-white rounded-xl p-2.5 border border-[#E8E1D9]">
+                        <div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">${escapeHtml(item.beanName)}</div><div class="text-[11px] text-[#6B5D54]">${escapeHtml(item.label)} · ${formatWon(item.unitPrice)}</div></div>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" data-action="draft-dec" data-idx="${idx}" class="w-6 h-6 rounded border border-[#D8CBBF] text-xs font-bold">-</button>
+                          <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+                          <button type="button" data-action="draft-inc" data-idx="${idx}" class="w-6 h-6 rounded border border-[#D8CBBF] text-xs font-bold">+</button>
+                          ${state.editDraft.items.length > 1 ? `<button type="button" data-action="draft-del" data-idx="${idx}" class="p-1 text-[#8C7B70] hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <input id="editOrdContact" type="text" value="${escapeHtml(state.editDraft.contact)}" placeholder="연락처 (선택)" class="w-full px-3 py-2 text-xs bg-white border border-[#E8E1D9] rounded-xl" />
+                  <input id="editOrdDelivery" type="text" value="${escapeHtml(state.editDraft.delivery_method)}" placeholder="미기입 시 직접 수령, 택배 시 3천원 추가" class="w-full px-3 py-2 text-xs bg-white border border-[#E8E1D9] rounded-xl" />
+                  <input id="editOrdMemo" type="text" value="${escapeHtml(state.editDraft.memo)}" placeholder="요청 메모" class="w-full px-3 py-2 text-xs bg-white border border-[#E8E1D9] rounded-xl" />
+                  <div class="flex items-center justify-between pt-1">
+                    <span class="text-sm font-bold text-[#9A5B32]">예상 합계 ${formatWon(draftTotal)}</span>
+                    <button type="button" data-action="save-edit-order" data-order-id="${o.id}" class="px-4 py-1.5 rounded-xl bg-[#9A5B32] text-white text-xs font-bold">수정 저장</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="rounded-2xl border p-4 space-y-2.5 transition-all ${isDone ? 'bg-[#F2EEE8] border-[#E2DAD0] opacity-55' : 'bg-white border-[#E8E1D9] shadow-2xs'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${step.badgeClass}">${step.label}</span>
+                    <span class="text-xs text-[#6B5D54]">수령: ${escapeHtml(o.delivery_method || '직접 수령')}</span>
+                  </div>
+                  <span class="text-xs text-[#8C7B70]">${formatDate(o.created_at)}</span>
+                </div>
+                <div class="space-y-1 text-xs sm:text-sm ${isDone ? 'text-[#6B5D54] line-through decoration-[#B8ACA0]' : 'text-[#231B16]'}">
+                  ${(o.items || []).map(i => `<div class="flex justify-between"><span>• ${escapeHtml(i.beanName)} — ${escapeHtml(i.label)} × ${i.qty}</span><span class="font-semibold">${formatWon(i.unitPrice * i.qty)}</span></div>`).join('')}
+                </div>
+                ${o.memo ? `<div class="text-xs text-[#6B5D54] bg-[#FAF8F5] rounded-lg px-2.5 py-1.5">메모: ${escapeHtml(o.memo)}</div>` : ''}
+                <div class="flex items-center justify-between pt-2 border-t ${isDone ? 'border-[#E2DAD0]' : 'border-[#F4EFE9]'}">
+                  <span class="text-sm font-bold ${isDone ? 'text-[#6B5D54]' : 'text-[#9A5B32]'}">합계 ${formatWon(o.total_price)}</span>
+                  ${canEdit ? `
+                    <div class="flex gap-1.5">
+                      <button type="button" data-action="start-edit-order" data-order-id="${o.id}" class="px-3 py-1 rounded-lg bg-[#F5EDE4] hover:bg-[#EADBC9] text-[#9A5B32] text-xs font-bold">수정하기</button>
+                      <button type="button" data-action="cancel-order-user" data-order-id="${o.id}" class="px-3 py-1 rounded-lg border border-red-200 text-red-700 text-xs font-semibold">주문 취소</button>
+                    </div>
+                  ` : `<span class="text-[11px] font-medium text-[#7A6F67]">${o.status === 'roasting' ? '로스팅 진행 중 (수정 불가)' : '수령 완료된 주문입니다'}</span>`}
+                </div>
+              </div>
+            `;
+          }).join('');
+      }
+
       function renderCartBar() {
         const bar = document.getElementById('cartStickyBar');
         const items = Object.values(state.cart);
-        if (items.length === 0) { bar.classList.add('hidden'); return; }
+        if (!items.length) { bar.classList.add('hidden'); return; }
         document.getElementById('cartCountBadge').textContent = `${items.reduce((s, i) => s + i.qty, 0)}개`;
         document.getElementById('cartTotalText').textContent = formatWon(items.reduce((s, i) => s + i.unitPrice * i.qty, 0));
         document.getElementById('cartSummarySub').textContent = items.map(i => `${i.beanName.split(' ').slice(0, 2).join(' ')} ${i.label} ×${i.qty}`).join(', ');
@@ -961,9 +1130,9 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <div class="flex items-center bg-white border border-[#D8CBBF] rounded-lg overflow-hidden">
-                  <button type="button" data-action="checkout-dec" data-cart-key="${cartKey}" class="w-6 h-6 flex items-center justify-center text-xs font-bold">-</button>
+                  <button type="button" data-action="checkout-dec" data-cart-key="${cartKey}" class="w-6 h-6 text-xs font-bold">-</button>
                   <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
-                  <button type="button" data-action="checkout-inc" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 flex items-center justify-center text-xs font-bold disabled:opacity-35">+</button>
+                  <button type="button" data-action="checkout-inc" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 text-xs font-bold disabled:opacity-35">+</button>
                 </div>
                 <span class="text-xs sm:text-sm font-bold min-w-[64px] text-right">${formatWon(item.unitPrice * item.qty)}</span>
                 <button type="button" data-action="remove-cart" data-cart-key="${cartKey}" class="p-1 text-[#8C7B70] hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -972,27 +1141,29 @@
           `;
         }).join('');
         document.getElementById('checkoutTotalPrice').textContent = formatWon(items.reduce((s, i) => s + i.unitPrice * i.qty, 0));
+        if (state.sessionUser && !document.getElementById('orderCustomerName').value) {
+          document.getElementById('orderCustomerName').value = getUserDisplayName();
+        }
         if (window.lucide) lucide.createIcons();
       }
 
       // ADMIN RENDERING
       function renderAdminKpis() {
-        const pendingOrders = state.adminOrders.filter(o => o.status === 'pending').length;
+        const pendingCount = state.adminOrders.filter(o => o.status === 'pending').length;
+        const roastingCount = state.adminOrders.filter(o => o.status === 'roasting').length;
         const totalSales = state.adminOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total_price, 0);
         document.getElementById('adminKpiRow').innerHTML = `
-          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">등록 원두</div><div class="text-xl font-bold mt-1">${state.adminBeans.length}종</div></div>
-          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">로스팅 대기 주문</div><div class="text-xl font-bold text-[#9A5B32] mt-1">${pendingOrders}건</div></div>
-          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">월간 구독 신청</div><div class="text-xl font-bold mt-1">${state.adminSubApplicants.length}명</div></div>
-          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">누적 원두 주문액</div><div class="text-xl font-bold mt-1">${formatWon(totalSales)}</div></div>
+          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">1. 주문접수</div><div class="text-xl font-bold text-amber-700 mt-1">${pendingCount}건</div></div>
+          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">2. 로스팅 진행</div><div class="text-xl font-bold text-blue-700 mt-1">${roastingCount}건</div></div>
+          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">구독 신청</div><div class="text-xl font-bold mt-1">${state.adminSubApplicants.length}명</div></div>
+          <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4"><div class="text-xs text-[#6B5D54]">누적 주문액</div><div class="text-xl font-bold mt-1">${formatWon(totalSales)}</div></div>
         `;
       }
 
       function renderAdminTabs() {
         document.querySelectorAll('.admin-tab-btn').forEach(btn => {
           const active = btn.dataset.adminTab === state.adminTab;
-          btn.className = active
-            ? 'admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#231B16] text-white whitespace-nowrap'
-            : 'admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-[#6B5D54] hover:bg-[#EFEAE2] whitespace-nowrap';
+          btn.className = active ? 'admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#231B16] text-white whitespace-nowrap' : 'admin-tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl text-[#6B5D54] hover:bg-[#EFEAE2] whitespace-nowrap';
         });
         document.getElementById('adminTabBeans').classList.toggle('hidden', state.adminTab !== 'beans');
         document.getElementById('adminTabOrders').classList.toggle('hidden', state.adminTab !== 'orders');
@@ -1049,7 +1220,7 @@
 
       function computeBatches() {
         const map = {};
-        state.adminOrders.filter(o => o.status === 'pending').forEach(order => {
+        state.adminOrders.filter(o => o.status === 'pending' || o.status === 'roasting').forEach(order => {
           (order.items || []).forEach(item => {
             if (!map[item.beanName]) map[item.beanName] = { beanName: item.beanName, roastedGrams: 0, greenGrams: 0 };
             map[item.beanName].roastedGrams += item.grams * item.qty;
@@ -1064,41 +1235,54 @@
         document.getElementById('batchSizeInput').value = state.settings.batch_size_grams;
         const batches = computeBatches();
         document.getElementById('batchSummaryBody').innerHTML = batches.length === 0
-          ? `<div class="text-xs text-[#8C7B70] bg-[#FAF8F5] rounded-xl p-4 text-center">로스팅 대기 중인 주문이 없습니다.</div>`
+          ? `<div class="text-xs text-[#8C7B70] bg-[#FAF8F5] rounded-xl p-4 text-center">진행 중인 주문이 없습니다.</div>`
           : `<div class="overflow-x-auto"><table class="w-full text-left text-xs sm:text-sm"><thead><tr class="border-b border-[#EFEAE2] text-[#6B5D54] text-xs"><th class="py-2 pr-3">원두명</th><th class="py-2 px-2 text-right">총 주문량</th><th class="py-2 px-2 text-right">소요 생두</th><th class="py-2 pl-2 text-right">필요 배치</th></tr></thead><tbody class="divide-y divide-[#F4EFE9]">${batches.map(r => `<tr><td class="py-2.5 pr-3 font-semibold">${escapeHtml(r.beanName)}</td><td class="py-2.5 px-2 text-right">${r.roastedGrams.toLocaleString('ko-KR')}g</td><td class="py-2.5 px-2 text-right text-[#6B5D54]">${r.greenGrams.toLocaleString('ko-KR')}g</td><td class="py-2.5 pl-2 text-right font-bold text-[#9A5B32]">${r.batches}배치</td></tr>`).join('')}</tbody></table></div>`;
 
         document.getElementById('orderCountBadge').textContent = `총 ${state.adminOrders.length}건`;
         document.getElementById('adminOrderList').innerHTML = state.adminOrders.length === 0
           ? `<div class="bg-white rounded-2xl border border-[#E8E1D9] p-8 text-center text-xs text-[#8C7B70]">접수된 주문이 없습니다.</div>`
-          : state.adminOrders.map(o => `
-            <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4 space-y-2.5 ${o.status === 'cancelled' ? 'opacity-60' : ''}">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-bold">${escapeHtml(o.customer_name)}</span>
-                  ${o.contact ? `<span class="text-xs text-[#6B5D54]">${escapeHtml(o.contact)}</span>` : ''}
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${o.status === 'done' ? 'bg-emerald-50 text-emerald-700' : o.status === 'cancelled' ? 'bg-stone-200 text-stone-600' : 'bg-amber-50 text-amber-700'}">${o.status === 'done' ? '완료(완)' : o.status === 'cancelled' ? '취소됨' : '로스팅 대기'}</span>
+          : state.adminOrders.map(o => {
+            const step = getOrderStepMeta(o.status);
+            return `
+              <div class="rounded-2xl border p-4 space-y-2.5 ${o.status === 'done' || o.status === 'cancelled' ? 'bg-[#F2EEE8] border-[#E2DAD0] opacity-65' : 'bg-white border-[#E8E1D9]'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold">${escapeHtml(o.customer_name)}</span>
+                    ${o.contact ? `<span class="text-xs text-[#6B5D54]">${escapeHtml(o.contact)}</span>` : ''}
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E8E1D9] text-[#4A3F38]">수령: ${escapeHtml(o.delivery_method || '직접 수령')}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${step.badgeClass}">${step.label}</span>
+                  </div>
+                  <span class="text-xs text-[#8C7B70]">${formatDate(o.created_at)}</span>
                 </div>
-                <span class="text-xs text-[#8C7B70]">${formatDate(o.created_at)}</span>
+                <div class="space-y-1 text-xs sm:text-sm text-[#4A3F38]">
+                  ${(o.items || []).map(i => `<div class="flex justify-between"><span>• ${escapeHtml(i.beanName)} — ${escapeHtml(i.label)} × ${i.qty} <span class="text-[11px] text-[#8C7B70]">(-${i.greenDeducted}g)</span></span><span class="font-semibold">${formatWon(i.unitPrice * i.qty)}</span></div>`).join('')}
+                </div>
+                ${o.memo ? `<div class="text-xs text-[#6B5D54] bg-[#FAF8F5] rounded-xl px-3 py-2">메모: ${escapeHtml(o.memo)}</div>` : ''}
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F4EFE9]">
+                  <span class="text-sm font-bold text-[#9A5B32]">합계 ${formatWon(o.total_price)}</span>
+                  ${o.status !== 'cancelled' ? `<div class="flex flex-wrap gap-1.5">
+                    ${o.status === 'pending' ? `<button type="button" data-action="set-order-status" data-order-id="${o.id}" data-next="roasting" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white">2. 로스팅 진행</button>` : ''}
+                    ${o.status === 'roasting' ? `<button type="button" data-action="set-order-status" data-order-id="${o.id}" data-next="pending" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#EFEAE2] text-[#4A3F38]">접수로</button><button type="button" data-action="set-order-status" data-order-id="${o.id}" data-next="done" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">3. 수령 완료</button>` : ''}
+                    ${o.status === 'done' ? `<button type="button" data-action="set-order-status" data-order-id="${o.id}" data-next="roasting" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#EFEAE2] text-[#4A3F38]">진행으로 되돌리기</button>` : ''}
+                    <button type="button" data-action="cancel-order" data-order-id="${o.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 text-red-700">주문 취소(재고 복원)</button>
+                  </div>` : ''}
+                </div>
               </div>
-              <div class="space-y-1 text-xs sm:text-sm text-[#4A3F38]">
-                ${(o.items || []).map(i => `<div class="flex justify-between"><span>• ${escapeHtml(i.beanName)} — ${escapeHtml(i.label)} × ${i.qty} <span class="text-[11px] text-[#8C7B70]">(-${i.greenDeducted}g)</span></span><span class="font-semibold">${formatWon(i.unitPrice * i.qty)}</span></div>`).join('')}
-              </div>
-              ${o.memo ? `<div class="text-xs text-[#6B5D54] bg-[#FAF8F5] rounded-xl px-3 py-2">메모: ${escapeHtml(o.memo)}</div>` : ''}
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F4EFE9]">
-                <span class="text-sm font-bold text-[#9A5B32]">합계 ${formatWon(o.total_price)}</span>
-                ${o.status !== 'cancelled' ? `<div class="flex gap-2">
-                  <button type="button" data-action="toggle-order-done" data-order-id="${o.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${o.status === 'done' ? 'bg-[#EFEAE2] text-[#4A3F38]' : 'bg-emerald-600 text-white'}">${o.status === 'done' ? '대기로 되돌리기' : '완료(완)'}</button>
-                  <button type="button" data-action="cancel-order" data-order-id="${o.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 text-red-700">주문 취소(재고 복원)</button>
-                </div>` : ''}
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
       }
 
       function renderAdminSub() {
-        const c = state.adminSubConfig;
+        const sel = document.getElementById('adminSubRoundSelect');
+        sel.innerHTML = state.adminSubRounds.slice().reverse().map(r => `<option value="${r.id}" ${r.id === state.selectedAdminRoundId ? 'selected' : ''}>${escapeHtml(formatRoundLabel(r))} (${r.is_closed ? '마감' : '모집 중'})</option>`).join('');
+        const c = getActiveAdminRound();
         if (!c) return;
+        const closeBtn = document.getElementById('toggleSubClosedBtn');
+        closeBtn.textContent = c.is_closed ? '마감 해제 (재오픈)' : '구독 마감하기';
+        closeBtn.className = c.is_closed ? 'px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700' : 'px-3.5 py-2 rounded-xl text-xs font-bold border border-red-200 bg-red-50 text-red-700';
+
         document.getElementById('subPeriodInput').value = c.period || '';
+        document.getElementById('subRoundNumInput').value = c.round_number || 1;
         document.getElementById('subLossRateInput').value = c.loss_rate;
         document.getElementById('subGrams3Input').value = c.grams3;
         document.getElementById('subGrams4Input').value = c.grams4;
@@ -1112,15 +1296,17 @@
         document.getElementById('subBCommentary').value = c.bean_b_commentary || '';
         renderAdminSubCalc();
 
-        document.getElementById('subApplicantCount').textContent = `총 ${state.adminSubApplicants.length}명`;
-        document.getElementById('adminSubList').innerHTML = state.adminSubApplicants.length === 0
-          ? `<div class="bg-white rounded-2xl border border-[#E8E1D9] p-8 text-center text-xs text-[#8C7B70]">구독 신청자가 없습니다.</div>`
-          : state.adminSubApplicants.map(a => `
+        const roundApps = state.adminSubApplicants.filter(a => !a.round_id || a.round_id === c.id);
+        document.getElementById('subApplicantCount').textContent = `${formatRoundLabel(c)} 신청 ${roundApps.length}명 (전체 ${state.adminSubApplicants.length}명)`;
+        document.getElementById('adminSubList').innerHTML = roundApps.length === 0
+          ? `<div class="bg-white rounded-2xl border border-[#E8E1D9] p-8 text-center text-xs text-[#8C7B70]">이 회차의 구독 신청자가 없습니다.</div>`
+          : roundApps.map(a => `
             <div class="bg-white rounded-2xl border border-[#E8E1D9] p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-bold">${escapeHtml(a.name)}</span>
                   ${a.contact ? `<span class="text-xs text-[#6B5D54]">${escapeHtml(a.contact)}</span>` : ''}
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E8E1D9] text-[#4A3F38]">수령: ${escapeHtml(a.delivery_method || '직접 수령')}</span>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${a.confirmed ? '참여 확정' : '신청 대기'}</span>
                 </div>
                 <div class="text-xs text-[#6B5D54] mt-0.5">${escapeHtml(a.period)} 구독 · ${formatDate(a.created_at)}</div>
@@ -1134,7 +1320,7 @@
       }
 
       function renderAdminSubCalc() {
-        const c = state.adminSubConfig;
+        const c = getActiveAdminRound();
         if (!c) return;
         const m = calcSubMetricsLocal(c);
         document.getElementById('subCalcResultGrid').innerHTML = `
@@ -1225,13 +1411,141 @@
         updateBeanFormPreview();
       }
 
-      // EVENT LISTENERS
+      // GLOBAL COPY-BANK
+      document.addEventListener('click', e => {
+        if (e.target.closest('button[data-action="copy-bank"]')) copyToClipboard(BANK_NUM, '계좌번호(3333-11-2855319)가 복사되었습니다.');
+      });
+
+      // NAV & TABS
       document.getElementById('tabBeansBtn').addEventListener('click', () => { state.storePage = 'beans'; renderAll(); });
       document.getElementById('tabSubBtn').addEventListener('click', () => { state.storePage = 'sub'; renderAll(); });
+      document.getElementById('tabMyBtn').addEventListener('click', async () => { state.storePage = 'my'; await loadMyData(); });
+      document.getElementById('customerLoginBtn').addEventListener('click', () => { state.storePage = 'my'; renderAll(); });
+      document.getElementById('customerLogoutBtn').addEventListener('click', async () => {
+        await sb.auth.signOut();
+        state.sessionUser = null; state.isAdmin = false; state.myOrders = []; state.mySubs = [];
+        showToast('로그아웃되었습니다.');
+        renderAll();
+      });
+
+      document.getElementById('subPrevRoundBtn').addEventListener('click', () => { if (state.currentSubRoundIdx > 0) { state.currentSubRoundIdx--; renderPublicSub(); if (window.lucide) lucide.createIcons(); } });
+      document.getElementById('subNextRoundBtn').addEventListener('click', () => { if (state.currentSubRoundIdx < state.publicSubRounds.length - 1) { state.currentSubRoundIdx++; renderPublicSub(); if (window.lucide) lucide.createIcons(); } });
+      document.getElementById('subGoLatestBtn').addEventListener('click', () => { state.currentSubRoundIdx = Math.max(0, state.publicSubRounds.length - 1); renderPublicSub(); if (window.lucide) lucide.createIcons(); });
       document.getElementById('scrollToSubFormBtn').addEventListener('click', () => document.getElementById('subFormCard').scrollIntoView({ behavior: 'smooth' }));
+
+      document.getElementById('toggleNoticeBtn').addEventListener('click', () => { state.noticeOpen = !state.noticeOpen; document.getElementById('noticeContent').classList.toggle('hidden', !state.noticeOpen); document.getElementById('noticeChevron').style.transform = state.noticeOpen ? 'rotate(180deg)' : 'rotate(0deg)'; });
+      document.getElementById('toggleSubGuideBtn').addEventListener('click', () => { state.subGuideOpen = !state.subGuideOpen; document.getElementById('subGuideContent').classList.toggle('hidden', !state.subGuideOpen); document.getElementById('subGuideChevron').style.transform = state.subGuideOpen ? 'rotate(180deg)' : 'rotate(0deg)'; });
+
+      // CUSTOMER AUTH (ID + PASSWORD)
+      document.getElementById('authTabLoginBtn').addEventListener('click', () => {
+        state.authTab = 'login';
+        document.getElementById('signupNameWrap').classList.add('hidden');
+        document.getElementById('inlineAuthSubmitBtn').textContent = '로그인';
+        document.getElementById('authTabLoginBtn').className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#231B16]';
+        document.getElementById('authTabSignupBtn').className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-[#6B5D54]';
+        document.getElementById('inlineAuthError').classList.add('hidden');
+      });
+      document.getElementById('authTabSignupBtn').addEventListener('click', () => {
+        state.authTab = 'signup';
+        document.getElementById('signupNameWrap').classList.remove('hidden');
+        document.getElementById('inlineAuthSubmitBtn').textContent = '회원가입 후 로그인';
+        document.getElementById('authTabSignupBtn').className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#231B16]';
+        document.getElementById('authTabLoginBtn').className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-[#6B5D54]';
+        document.getElementById('inlineAuthError').classList.add('hidden');
+      });
+
+      document.getElementById('inlineAuthForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errEl = document.getElementById('inlineAuthError');
+        errEl.classList.add('hidden');
+        const email = toAuthEmail(document.getElementById('authIdInput').value);
+        const password = document.getElementById('authPwInput').value;
+        if (state.authTab === 'signup') {
+          const displayName = document.getElementById('authNameInput').value.trim();
+          if (!displayName) { errEl.textContent = '성함(또는 닉네임)을 입력해 주세요.'; errEl.classList.remove('hidden'); return; }
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+          if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+          if (!data.session) {
+            errEl.textContent = '가입은 완료되었으나 이메일 확인 설정이 켜져 있습니다. Supabase Auth에서 Confirm email을 꺼주세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          await refreshAuthStatus();
+          showToast(`${displayName}님, 환영합니다!`);
+          document.getElementById('inlineAuthForm').reset();
+          await loadMyData();
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) { errEl.textContent = '아이디 또는 비밀번호를 확인해 주세요.'; errEl.classList.remove('hidden'); return; }
+          await refreshAuthStatus();
+          showToast(`${getUserDisplayName()}님, 로그인되었습니다.`);
+          document.getElementById('inlineAuthForm').reset();
+          await loadMyData();
+        }
+      });
+
+      document.getElementById('hideDoneOrdersCheckbox').addEventListener('change', e => { state.hideDoneOrders = e.target.checked; renderMyView(); if (window.lucide) lucide.createIcons(); });
+
+      // MY ORDERS ACTIONS
+      document.getElementById('storeMyView').addEventListener('click', async e => {
+        const btn = e.target.closest('button[data-action]'); if (!btn) return;
+        const a = btn.dataset.action;
+        if (a === 'my-sub-prev') { state.mySubIdx++; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'my-sub-next') { state.mySubIdx--; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'start-edit-order') {
+          const o = state.myOrders.find(x => x.id === btn.dataset.orderId);
+          if (!o) return;
+          state.editingOrderId = o.id;
+          state.editDraft = { contact: o.contact || '', delivery_method: o.delivery_method || '직접 수령', memo: o.memo || '', items: (o.items || []).map(i => ({ ...i })) };
+          renderMyView(); if (window.lucide) lucide.createIcons();
+        } else if (a === 'cancel-edit-order') { state.editingOrderId = null; state.editDraft = null; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'draft-inc') { state.editDraft.items[Number(btn.dataset.idx)].qty++; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'draft-dec') { const it = state.editDraft.items[Number(btn.dataset.idx)]; if (it.qty > 1) it.qty--; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'draft-del') { state.editDraft.items.splice(Number(btn.dataset.idx), 1); renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'save-edit-order') {
+          const itemsPayload = state.editDraft.items.map(i => ({ beanId: i.beanId, optionKey: i.optionKey || (i.label === '250g' ? 's250' : i.label === '350g' ? 's350' : i.label === '500g' ? 's500' : 'event'), label: i.label, qty: i.qty }));
+          const { error } = await sb.rpc('update_my_order_auth', {
+            p_order_id: btn.dataset.orderId,
+            p_contact: document.getElementById('editOrdContact').value.trim(),
+            p_delivery_method: document.getElementById('editOrdDelivery').value.trim(),
+            p_memo: document.getElementById('editOrdMemo').value.trim(),
+            p_items: itemsPayload
+          });
+          if (error) { showToast(error.message || '수정 오류'); return; }
+          state.editingOrderId = null; state.editDraft = null;
+          showToast('주문서가 수정되었습니다.');
+          await loadMyData();
+          await loadPublicData();
+        } else if (a === 'cancel-order-user') {
+          openConfirm('주문 취소', '이 주문을 취소할까요? 차감된 재고가 자동으로 복원됩니다.', async () => {
+            const { error } = await sb.rpc('cancel_my_order_auth', { p_order_id: btn.dataset.orderId });
+            if (error) { showToast(error.message || '취소 오류'); return; }
+            showToast('주문이 취소되었습니다.');
+            await loadMyData();
+            await loadPublicData();
+          });
+        } else if (a === 'start-edit-sub') { state.editingSubId = btn.dataset.subId; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'cancel-edit-sub') { state.editingSubId = null; renderMyView(); if (window.lucide) lucide.createIcons(); }
+        else if (a === 'save-edit-sub') {
+          const delivery = document.getElementById('editSubDel').value.trim() || '직접 수령';
+          const { error } = await sb.from('sub_applicants').update({ delivery_method: delivery }).eq('id', btn.dataset.subId);
+          if (error) { showToast('수정 오류: ' + error.message); return; }
+          state.editingSubId = null;
+          showToast('수령방법이 수정되었습니다.');
+          await loadMyData();
+        } else if (a === 'cancel-sub') {
+          openConfirm('구독 신청 취소', '이 구독 신청을 취소할까요?', async () => {
+            const { error } = await sb.from('sub_applicants').delete().eq('id', btn.dataset.subId);
+            if (error) { showToast('취소 오류: ' + error.message); return; }
+            showToast('구독 신청이 취소되었습니다.');
+            await loadMyData();
+          });
+        }
+      });
+
+      // ADMIN AUTH
       document.getElementById('navStoreBtn').addEventListener('click', async () => { state.mode = 'store'; await loadPublicData(); });
       document.getElementById('navAdminBtn').addEventListener('click', () => {
-        if (!sb) { showToast('먼저 Supabase URL/Key를 설정해 주세요.'); return; }
         if (state.isAdmin) { state.mode = 'admin'; loadAdminData(); return; }
         document.getElementById('adminAuthError').classList.add('hidden');
         document.getElementById('adminAuthModal').classList.remove('hidden');
@@ -1240,18 +1554,16 @@
 
       document.getElementById('adminAuthForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!sb) return;
-        const email = document.getElementById('adminEmailInput').value.trim();
-        const password = document.getElementById('adminPassInput').value;
         const errEl = document.getElementById('adminAuthError');
         errEl.classList.add('hidden');
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          errEl.textContent = '이메일 또는 비밀번호를 확인해 주세요.';
+        const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('adminEmailInput').value.trim(), password: document.getElementById('adminPassInput').value });
+        if (error) { errEl.textContent = '이메일 또는 비밀번호를 확인해 주세요.'; errEl.classList.remove('hidden'); return; }
+        await refreshAuthStatus();
+        if (!state.isAdmin) {
+          errEl.textContent = '관리자 권한이 없는 계정입니다.';
           errEl.classList.remove('hidden');
           return;
         }
-        state.isAdmin = true;
         state.mode = 'admin';
         document.getElementById('adminAuthModal').classList.add('hidden');
         document.getElementById('adminAuthForm').reset();
@@ -1259,49 +1571,32 @@
       });
 
       document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
-        if (sb) await sb.auth.signOut();
-        state.isAdmin = false;
-        state.mode = 'store';
+        await sb.auth.signOut();
+        state.sessionUser = null; state.isAdmin = false; state.mode = 'store';
         await loadPublicData();
         showToast('관리자 로그아웃되었습니다.');
       });
 
-      document.getElementById('toggleNoticeBtn').addEventListener('click', () => {
-        state.noticeOpen = !state.noticeOpen;
-        document.getElementById('noticeContent').classList.toggle('hidden', !state.noticeOpen);
-        document.getElementById('noticeChevron').style.transform = state.noticeOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-      });
-
-      document.getElementById('storeFilterGroup').addEventListener('click', e => {
-        const btn = e.target.closest('.filter-pill');
-        if (!btn) return;
-        state.storeFilter = btn.dataset.filter;
-        renderStoreFilters(); renderStoreBeans();
-        if (window.lucide) lucide.createIcons();
-      });
+      // STOREFILTERS & CART
+      document.getElementById('storeFilterGroup').addEventListener('click', e => { const b = e.target.closest('.filter-pill'); if (!b) return; state.storeFilter = b.dataset.filter; renderStoreFilters(); renderStoreBeans(); if (window.lucide) lucide.createIcons(); });
       document.getElementById('onlyAvailableCheckbox').addEventListener('change', e => { state.onlyAvailable = e.target.checked; renderStoreBeans(); if (window.lucide) lucide.createIcons(); });
       document.getElementById('storeSearchInput').addEventListener('input', e => { state.storeSearch = e.target.value; renderStoreBeans(); if (window.lucide) lucide.createIcons(); });
 
       document.getElementById('storeBeanGrid').addEventListener('click', e => {
         const btn = e.target.closest('button[data-action]');
         if (!btn || btn.disabled) return;
-        const action = btn.dataset.action;
-        if (action === 'toggle-opt') {
+        const a = btn.dataset.action;
+        if (a === 'toggle-opt') {
           const bean = state.publicBeans.find(b => b.id === btn.dataset.beanId);
           if (!bean) return;
           const opt = getPublicOptions(bean).find(o => o.key === btn.dataset.optKey);
           if (!opt) return;
-          const cartKey = `${bean.id}__${opt.key}`;
-          if (state.cart[cartKey]) delete state.cart[cartKey];
-          else state.cart[cartKey] = { beanId: bean.id, beanName: bean.name, optionKey: opt.key, label: opt.label, grams: opt.grams, unitPrice: opt.price, maxQty: opt.maxQty, qty: 1 };
-        } else if (action === 'inc-opt' && state.cart[btn.dataset.cartKey]) {
-          state.cart[btn.dataset.cartKey].qty += 1;
-        } else if (action === 'dec-opt' && state.cart[btn.dataset.cartKey]) {
-          state.cart[btn.dataset.cartKey].qty -= 1;
-          if (state.cart[btn.dataset.cartKey].qty <= 0) delete state.cart[btn.dataset.cartKey];
-        }
-        renderStoreBeans(); renderCartBar();
-        if (window.lucide) lucide.createIcons();
+          const ck = `${bean.id}__${opt.key}`;
+          if (state.cart[ck]) delete state.cart[ck];
+          else state.cart[ck] = { beanId: bean.id, beanName: bean.name, optionKey: opt.key, label: opt.label, grams: opt.grams, unitPrice: opt.price, maxQty: opt.maxQty, qty: 1 };
+        } else if (a === 'inc-opt' && state.cart[btn.dataset.cartKey]) state.cart[btn.dataset.cartKey].qty += 1;
+        else if (a === 'dec-opt' && state.cart[btn.dataset.cartKey]) { state.cart[btn.dataset.cartKey].qty -= 1; if (state.cart[btn.dataset.cartKey].qty <= 0) delete state.cart[btn.dataset.cartKey]; }
+        renderStoreBeans(); renderCartBar(); if (window.lucide) lucide.createIcons();
       });
 
       document.getElementById('openCheckoutBtn').addEventListener('click', () => { renderCheckoutModal(); document.getElementById('checkoutModal').classList.remove('hidden'); });
@@ -1313,45 +1608,43 @@
         const k = btn.dataset.cartKey;
         if (btn.dataset.action === 'remove-cart') delete state.cart[k];
         else if (btn.dataset.action === 'checkout-inc' && state.cart[k]) state.cart[k].qty += 1;
-        else if (btn.dataset.action === 'checkout-dec' && state.cart[k]) {
-          state.cart[k].qty -= 1;
-          if (state.cart[k].qty <= 0) delete state.cart[k];
-        }
-        if (Object.keys(state.cart).length === 0) document.getElementById('checkoutModal').classList.add('hidden');
+        else if (btn.dataset.action === 'checkout-dec' && state.cart[k]) { state.cart[k].qty -= 1; if (state.cart[k].qty <= 0) delete state.cart[k]; }
+        if (!Object.keys(state.cart).length) document.getElementById('checkoutModal').classList.add('hidden');
         else renderCheckoutModal();
-        renderStoreBeans(); renderCartBar();
-        if (window.lucide) lucide.createIcons();
+        renderStoreBeans(); renderCartBar(); if (window.lucide) lucide.createIcons();
       });
 
       document.getElementById('checkoutForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!sb) return;
         const items = Object.values(state.cart);
-        if (items.length === 0) return;
+        if (!items.length) return;
         const submitBtn = document.getElementById('checkoutSubmitBtn');
         submitBtn.disabled = true; submitBtn.textContent = '접수 중...';
         try {
           const customerName = document.getElementById('orderCustomerName').value.trim();
           const contact = document.getElementById('orderCustomerContact').value.trim();
+          const deliveryMethod = document.getElementById('orderDeliveryMethod').value.trim() || '직접 수령';
           const memo = document.getElementById('orderMemo').value.trim();
           const payload = items.map(i => ({ beanId: i.beanId, optionKey: i.optionKey, qty: i.qty }));
           const { data, error } = await sb.rpc('place_order', {
             p_customer_name: customerName,
             p_contact: contact,
             p_memo: memo,
-            p_items: payload
+            p_items: payload,
+            p_delivery_method: deliveryMethod
           });
           if (error) throw error;
           state.cart = {};
           const receipt = [
             `[PH Coffee Lab 주문서]`,
             `주문자: ${customerName}${contact ? ' (' + contact + ')' : ''}`,
+            `수령방법: ${deliveryMethod}`,
             ...(data.items || []).map(i => `- ${i.beanName} / ${i.label} × ${i.qty} (${formatWon(i.unitPrice * i.qty)})`),
             `총 금액: ${formatWon(data.totalPrice)}`,
+            `입금 계좌: ${BANK_STR}`,
             memo ? `메모: ${memo}` : null
           ].filter(Boolean).join('\n');
           document.getElementById('successModalTitle').textContent = '주문이 접수되었습니다!';
-          document.getElementById('successModalDesc').textContent = '주문이 정상 저장되었으며 재고에 즉시 반영되었습니다.';
           document.getElementById('orderReceiptText').textContent = receipt;
           document.getElementById('checkoutModal').classList.add('hidden');
           document.getElementById('checkoutForm').reset();
@@ -1366,27 +1659,47 @@
 
       document.getElementById('subApplyForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!sb) return;
-        const name = document.getElementById('subCustomerName').value.trim();
-        const contact = document.getElementById('subCustomerContact').value.trim();
-        const period = (state.publicSub && state.publicSub.period) || '이달';
-        const { error } = await sb.from('sub_applicants').insert({ name, contact, period });
-        if (error) { showToast('신청 오류: ' + error.message); return; }
-        const receipt = `[PH Coffee Lab 구독 신청]\n신청자: ${name}${contact ? ' (' + contact + ')' : ''}\n신청 월: ${period} (3명 ${formatWon(state.publicSub.fee3)} / 4명 ${formatWon(state.publicSub.fee4)})`;
-        document.getElementById('successModalTitle').textContent = '구독 신청이 접수되었습니다!';
-        document.getElementById('successModalDesc').textContent = '신청 내역이 정상 저장되었습니다.';
-        document.getElementById('orderReceiptText').textContent = receipt;
-        document.getElementById('subApplyForm').reset();
-        document.getElementById('orderSuccessModal').classList.remove('hidden');
+        const activeRound = state.publicSubRounds[state.currentSubRoundIdx];
+        if (!activeRound || activeRound.is_closed) { showToast('마감된 회차입니다.'); return; }
+        const btn = document.getElementById('subSubmitBtn');
+        btn.disabled = true; btn.textContent = '접수 중...';
+        try {
+          const name = document.getElementById('subCustomerName').value.trim();
+          const contact = document.getElementById('subCustomerContact').value.trim();
+          const deliveryMethod = document.getElementById('subDeliveryMethod').value.trim() || '직접 수령';
+          const { data, error } = await sb.rpc('apply_subscription', {
+            p_round_id: activeRound.id,
+            p_name: name,
+            p_contact: contact,
+            p_delivery_method: deliveryMethod
+          });
+          if (error) throw error;
+          const periodLabel = (data && data.periodLabel) || formatRoundLabel(activeRound);
+          const receipt = [
+            `[PH Coffee Lab 구독 신청]`,
+            `회차: ${periodLabel}`,
+            `신청자: ${name}${contact ? ' (' + contact + ')' : ''}`,
+            `수령방법: ${deliveryMethod}`,
+            `예상 금액: 3명 시 ${formatWon(activeRound.fee3)} / 4명 시 ${formatWon(activeRound.fee4)}`,
+            `입금 계좌: ${BANK_STR}`
+          ].join('\n');
+          document.getElementById('successModalTitle').textContent = '구독 신청이 접수되었습니다!';
+          document.getElementById('orderReceiptText').textContent = receipt;
+          document.getElementById('subApplyForm').reset();
+          document.getElementById('orderSuccessModal').classList.remove('hidden');
+          if (state.sessionUser) await loadMyData(false);
+        } catch (err) {
+          showToast(err.message || '신청 중 오류가 발생했습니다.');
+        } finally {
+          btn.disabled = false; btn.textContent = '구독 신청 제출하기';
+        }
       });
 
       document.getElementById('copyReceiptBtn').addEventListener('click', () => copyToClipboard(document.getElementById('orderReceiptText').textContent, '내역이 복사되었습니다!'));
       document.getElementById('closeSuccessBtn').addEventListener('click', () => document.getElementById('orderSuccessModal').classList.add('hidden'));
 
       // ADMIN LISTENERS
-      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.adminTab = btn.dataset.adminTab; renderAll(); });
-      });
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.addEventListener('click', () => { state.adminTab = btn.dataset.adminTab; renderAll(); }));
       document.getElementById('openAddBeanBtn').addEventListener('click', () => openBeanForm(null));
       document.getElementById('closeBeanFormBtn').addEventListener('click', () => document.getElementById('beanFormCard').classList.add('hidden'));
       document.getElementById('cancelBeanFormBtn').addEventListener('click', () => document.getElementById('beanFormCard').classList.add('hidden'));
@@ -1394,7 +1707,6 @@
 
       document.getElementById('beanForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!sb) return;
         const editId = document.getElementById('editBeanId').value;
         const payload = {
           name: document.getElementById('fName').value.trim(),
@@ -1415,9 +1727,7 @@
           event_grams: Number(document.getElementById('fEventGrams').value) || 0,
           event_price: Number(document.getElementById('fEventPrice').value) || 0
         };
-        const res = editId
-          ? await sb.from('beans').update(payload).eq('id', editId)
-          : await sb.from('beans').insert(payload);
+        const res = editId ? await sb.from('beans').update(payload).eq('id', editId) : await sb.from('beans').insert(payload);
         if (res.error) { showToast('저장 오류: ' + res.error.message); return; }
         document.getElementById('beanFormCard').classList.add('hidden');
         showToast(editId ? '원두가 수정되었습니다.' : '새 원두가 등록되었습니다.');
@@ -1426,35 +1736,20 @@
 
       document.getElementById('adminBeanList').addEventListener('click', async e => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn || !sb) return;
+        if (!btn) return;
         const bean = state.adminBeans.find(b => b.id === btn.dataset.beanId);
         if (!bean) return;
-        const action = btn.dataset.action;
-        if (action === 'adj-stock') {
-          const next = Math.max(0, bean.green_stock_grams + (Number(btn.dataset.delta) || 0));
-          await sb.from('beans').update({ green_stock_grams: next }).eq('id', bean.id);
-          await loadAdminData();
-        } else if (action === 'toggle-size') {
-          const col = btn.dataset.col;
-          await sb.from('beans').update({ [col]: !bean[col] }).eq('id', bean.id);
-          await loadAdminData();
-        } else if (action === 'toggle-soldout') {
-          await sb.from('beans').update({ manual_sold_out: !bean.manual_sold_out }).eq('id', bean.id);
-          await loadAdminData();
-        } else if (action === 'edit-bean') {
-          openBeanForm(bean);
-        } else if (action === 'delete-bean') {
-          openConfirm('원두 삭제', `"${bean.name}" 원두를 삭제할까요?`, async () => {
-            await sb.from('beans').delete().eq('id', bean.id);
-            showToast('원두가 삭제되었습니다.');
-            await loadAdminData();
-          });
-        }
+        const a = btn.dataset.action;
+        if (a === 'adj-stock') { await sb.from('beans').update({ green_stock_grams: Math.max(0, bean.green_stock_grams + (Number(btn.dataset.delta) || 0)) }).eq('id', bean.id); await loadAdminData(); }
+        else if (a === 'toggle-size') { const col = btn.dataset.col; await sb.from('beans').update({ [col]: !bean[col] }).eq('id', bean.id); await loadAdminData(); }
+        else if (a === 'toggle-soldout') { await sb.from('beans').update({ manual_sold_out: !bean.manual_sold_out }).eq('id', bean.id); await loadAdminData(); }
+        else if (a === 'edit-bean') openBeanForm(bean);
+        else if (a === 'delete-bean') openConfirm('원두 삭제', `"${bean.name}" 원두를 삭제할까요?`, async () => { await sb.from('beans').delete().eq('id', bean.id); showToast('원두가 삭제되었습니다.'); await loadAdminData(); });
       });
 
       document.getElementById('adminBeanList').addEventListener('change', async e => {
         const input = e.target.closest('input[data-action="set-stock"]');
-        if (!input || !sb) return;
+        if (!input) return;
         const next = Math.max(0, Number(input.value) || 0);
         await sb.from('beans').update({ green_stock_grams: next }).eq('id', input.dataset.beanId);
         showToast(`재고가 ${next.toLocaleString('ko-KR')}g으로 저장되었습니다.`);
@@ -1462,7 +1757,6 @@
       });
 
       document.getElementById('batchSizeInput').addEventListener('change', async e => {
-        if (!sb) return;
         const bs = Math.max(100, Number(e.target.value) || 420);
         state.settings.batch_size_grams = bs;
         await sb.from('app_settings').update({ batch_size_grams: bs }).eq('id', 1);
@@ -1477,12 +1771,14 @@
 
       document.getElementById('adminOrderList').addEventListener('click', async e => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn || !sb) return;
+        if (!btn) return;
         const order = state.adminOrders.find(o => o.id === btn.dataset.orderId);
         if (!order) return;
-        if (btn.dataset.action === 'toggle-order-done') {
-          const nextStatus = order.status === 'done' ? 'pending' : 'done';
-          await sb.from('orders').update({ status: nextStatus }).eq('id', order.id);
+        if (btn.dataset.action === 'set-order-status') {
+          const nextStatus = btn.dataset.next;
+          const { error } = await sb.from('orders').update({ status: nextStatus }).eq('id', order.id);
+          if (error) { showToast('상태 변경 오류: ' + error.message); return; }
+          showToast(`상태가 "${getOrderStepMeta(nextStatus).label}"(으)로 변경되었습니다.`);
           await loadAdminData();
         } else if (btn.dataset.action === 'cancel-order') {
           openConfirm('주문 취소', `${order.customer_name}님의 주문을 취소하고 차감된 생두 재고를 복원할까요?`, async () => {
@@ -1497,20 +1793,53 @@
         }
       });
 
+      document.getElementById('adminSubRoundSelect').addEventListener('change', e => { state.selectedAdminRoundId = e.target.value; renderAdminSub(); if (window.lucide) lucide.createIcons(); });
+
+      document.getElementById('createNewRoundBtn').addEventListener('click', async () => {
+        const latest = state.adminSubRounds[state.adminSubRounds.length - 1];
+        const nextNum = latest ? latest.round_number + 1 : 1;
+        const now = new Date();
+        const nextPeriod = `${String(now.getFullYear()).slice(-2)}.${now.getMonth() + 1}`;
+        const payload = {
+          round_number: nextNum, period: nextPeriod, is_closed: false,
+          grams3: latest ? latest.grams3 : 220, grams4: latest ? latest.grams4 : 160,
+          loss_rate: latest ? latest.loss_rate : 0.3, min_margin: latest ? latest.min_margin : 10000, max_margin: latest ? latest.max_margin : 30000,
+          fee3_offset: 0, fee4_offset: 0,
+          bean_a_name: '새 회차 원두 A', bean_a_cup_note: '', bean_a_green_price: 0, bean_a_commentary: '',
+          bean_b_name: '새 회차 원두 B', bean_b_cup_note: '', bean_b_green_price: 0, bean_b_commentary: ''
+        };
+        const { data, error } = await sb.from('sub_rounds').insert(payload).select().single();
+        if (error) { showToast('회차 생성 오류: ' + error.message); return; }
+        state.selectedAdminRoundId = data.id;
+        showToast(`${nextPeriod} #${nextNum} 회차가 생성되었습니다.`);
+        await loadAdminData();
+      });
+
+      document.getElementById('toggleSubClosedBtn').addEventListener('click', async () => {
+        const c = getActiveAdminRound();
+        if (!c) return;
+        const nextClosed = !c.is_closed;
+        const { error } = await sb.from('sub_rounds').update({ is_closed: nextClosed }).eq('id', c.id);
+        if (error) { showToast('상태 변경 오류: ' + error.message); return; }
+        showToast(nextClosed ? `${formatRoundLabel(c)} 구독이 마감되었습니다.` : `${formatRoundLabel(c)} 구독 마감이 해제되었습니다.`);
+        await loadAdminData();
+      });
+
       function syncAdminSubFromInputs() {
-        if (!state.adminSubConfig) return;
-        state.adminSubConfig.period = document.getElementById('subPeriodInput').value.trim();
-        state.adminSubConfig.loss_rate = Math.max(0, Number(document.getElementById('subLossRateInput').value) || 0.3);
-        state.adminSubConfig.grams3 = Math.max(50, Number(document.getElementById('subGrams3Input').value) || 220);
-        state.adminSubConfig.grams4 = Math.max(50, Number(document.getElementById('subGrams4Input').value) || 160);
-        state.adminSubConfig.bean_a_name = document.getElementById('subAName').value.trim();
-        state.adminSubConfig.bean_a_cup_note = document.getElementById('subACupNote').value.trim();
-        state.adminSubConfig.bean_a_green_price = Number(document.getElementById('subBeanA').value) || 0;
-        state.adminSubConfig.bean_a_commentary = document.getElementById('subACommentary').value.trim();
-        state.adminSubConfig.bean_b_name = document.getElementById('subBName').value.trim();
-        state.adminSubConfig.bean_b_cup_note = document.getElementById('subBCupNote').value.trim();
-        state.adminSubConfig.bean_b_green_price = Number(document.getElementById('subBeanB').value) || 0;
-        state.adminSubConfig.bean_b_commentary = document.getElementById('subBCommentary').value.trim();
+        const c = getActiveAdminRound();
+        if (!c) return;
+        c.period = document.getElementById('subPeriodInput').value.trim();
+        c.loss_rate = Math.max(0, Number(document.getElementById('subLossRateInput').value) || 0.3);
+        c.grams3 = Math.max(50, Number(document.getElementById('subGrams3Input').value) || 220);
+        c.grams4 = Math.max(50, Number(document.getElementById('subGrams4Input').value) || 160);
+        c.bean_a_name = document.getElementById('subAName').value.trim();
+        c.bean_a_cup_note = document.getElementById('subACupNote').value.trim();
+        c.bean_a_green_price = Number(document.getElementById('subBeanA').value) || 0;
+        c.bean_a_commentary = document.getElementById('subACommentary').value.trim();
+        c.bean_b_name = document.getElementById('subBName').value.trim();
+        c.bean_b_cup_note = document.getElementById('subBCupNote').value.trim();
+        c.bean_b_green_price = Number(document.getElementById('subBeanB').value) || 0;
+        c.bean_b_commentary = document.getElementById('subBCommentary').value.trim();
         renderAdminSubCalc();
       }
       ['subPeriodInput', 'subLossRateInput', 'subGrams3Input', 'subGrams4Input', 'subAName', 'subACupNote', 'subBeanA', 'subACommentary', 'subBName', 'subBCupNote', 'subBeanB', 'subBCommentary'].forEach(id => {
@@ -1519,38 +1848,33 @@
 
       document.getElementById('subCalcResultGrid').addEventListener('click', e => {
         const btn = e.target.closest('button[data-action="adj-sub-fee"]');
-        if (!btn || !state.adminSubConfig) return;
-        const t = btn.dataset.target;
-        state.adminSubConfig[t] = (Number(state.adminSubConfig[t]) || 0) + (Number(btn.dataset.delta) || 0);
+        const c = getActiveAdminRound();
+        if (!btn || !c) return;
+        c[btn.dataset.target] = (Number(c[btn.dataset.target]) || 0) + (Number(btn.dataset.delta) || 0);
         renderAdminSubCalc();
       });
 
       document.getElementById('publishSubBtn').addEventListener('click', async () => {
-        if (!sb || !state.adminSubConfig) return;
+        const c = getActiveAdminRound();
+        if (!c) return;
         syncAdminSubFromInputs();
-        const { id, updated_at, ...payload } = state.adminSubConfig;
-        const { error } = await sb.from('sub_config').update(payload).eq('id', 1);
+        const { id, created_at, updated_at, ...payload } = c;
+        const { error } = await sb.from('sub_rounds').update(payload).eq('id', c.id);
         if (error) { showToast('저장 오류: ' + error.message); return; }
-        showToast('구독 원두 및 가격이 구독 페이지에 반영되었습니다.');
+        showToast(`${formatRoundLabel(c)} 내용이 저장되었습니다.`);
+        await loadAdminData();
       });
 
       document.getElementById('adminSubList').addEventListener('click', async e => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn || !sb) return;
+        if (!btn) return;
         const app = state.adminSubApplicants.find(a => a.id === btn.dataset.subId);
         if (!app) return;
-        if (btn.dataset.action === 'toggle-sub-confirm') {
-          await sb.from('sub_applicants').update({ confirmed: !app.confirmed }).eq('id', app.id);
-          await loadAdminData();
-        } else if (btn.dataset.action === 'delete-sub') {
-          await sb.from('sub_applicants').delete().eq('id', app.id);
-          showToast('신청 내역이 삭제되었습니다.');
-          await loadAdminData();
-        }
+        if (btn.dataset.action === 'toggle-sub-confirm') { await sb.from('sub_applicants').update({ confirmed: !app.confirmed }).eq('id', app.id); await loadAdminData(); }
+        else if (btn.dataset.action === 'delete-sub') { await sb.from('sub_applicants').delete().eq('id', app.id); showToast('신청 내역이 삭제되었습니다.'); await loadAdminData(); }
       });
 
       document.getElementById('saveFormulaBtn').addEventListener('click', async () => {
-        if (!sb) return;
         const payload = {
           margin_rate: Math.max(0, Number(document.getElementById('setMarginRate').value) || 0.35),
           min_margin: Math.max(0, Number(document.getElementById('setMinMargin').value) || 10000),
@@ -1566,18 +1890,11 @@
       });
 
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
-      document.getElementById('confirmOkBtn').addEventListener('click', () => {
-        const cb = pendingConfirmCallback;
-        closeConfirm();
-        if (cb) cb();
-      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => { const cb = pendingConfirmCallback; closeConfirm(); if (cb) cb(); });
 
       // INIT
       (async function init() {
-        if (sb) {
-          const { data } = await sb.auth.getSession();
-          state.isAdmin = Boolean(data && data.session);
-        }
+        await refreshAuthStatus();
         await loadPublicData();
       })();
     })();
