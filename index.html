@@ -35,21 +35,21 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E8E1D9]">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-2 gap-y-2">
+      <div class="flex items-center gap-2 min-w-0 order-1">
         <div class="w-8 h-8 rounded-xl bg-[#231B16] text-[#FAF8F5] flex items-center justify-center shrink-0">
           <i data-lucide="coffee" class="w-4 h-4"></i>
         </div>
-        <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#231B16] truncate">PH Coffee Lab</h1>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#231B16] whitespace-nowrap">PH Coffee Lab</h1>
       </div>
 
-      <nav id="storeTopTabs" class="flex items-center bg-[#EFEAE2] p-1 rounded-xl shrink-0" aria-label="메뉴 선택">
-        <button id="tabBeansBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">개별 주문</button>
-        <button id="tabSubBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">구독</button>
-        <button id="tabMyBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">내 주문</button>
+      <nav id="storeTopTabs" class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center bg-[#EFEAE2] p-1 rounded-xl shrink-0" aria-label="메뉴 선택">
+        <button id="tabBeansBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-center">개별 주문</button>
+        <button id="tabSubBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-center">구독</button>
+        <button id="tabMyBtn" type="button" class="px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-center">내 주문</button>
       </nav>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0 order-2 md:order-3">
         <button id="customerLoginBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D8CBBF] bg-white text-[#231B16] hover:border-[#9A5B32]">
           <i data-lucide="user" class="w-3.5 h-3.5 text-[#9A5B32]"></i>
           <span>로그인</span>
@@ -510,6 +510,71 @@
           </div>
           <div class="flex justify-end"><button id="saveFormulaBtn" type="button" class="px-5 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold">설정 저장하기</button></div>
         </div>
+
+        <!-- Keyword Card Background Color Rules -->
+        <div class="bg-white rounded-2xl border border-[#E8E1D9] p-5 space-y-5">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-[#231B16]">원두 카드 키워드별 은은한 배경색 설정</h3>
+            <p class="text-xs text-[#6B5D54] mt-0.5">국가명이나 키워드(예: 에티오피아, 과테말라, 게이샤, 디카페인)별로 원두 박스 색상을 지정합니다. 키워드가 2개 이상 겹치면 <strong>숫자가 낮은 상위 순위</strong> 색상이 우선 적용됩니다.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <!-- Left: Color Map Picker & Add Rule -->
+            <div class="space-y-3 bg-[#FAF8F5] rounded-2xl border border-[#EFEAE2] p-4">
+              <div class="text-xs font-bold text-[#231B16]">1. 키워드 &amp; 컬러맵에서 색상 선택 (클릭 또는 드래그)</div>
+              <div class="relative rounded-xl overflow-hidden border border-[#D8CBBF] cursor-crosshair select-none touch-none">
+                <canvas id="colorMapCanvas" width="360" height="150" class="w-full h-[150px] block"></canvas>
+                <div id="colorMapCursor" class="pointer-events-none absolute w-4 h-4 rounded-full border-2 border-white shadow-md -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 50%; background: #E07A5F;"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="colorRuleKeyword" type="text" placeholder="키워드 (예: 에티오피아, 케냐, 게이샤)" class="flex-1 min-w-[150px] px-3 py-2 text-xs sm:text-sm bg-white border border-[#D8CBBF] rounded-xl" />
+                <div class="inline-flex items-center gap-1.5 bg-white border border-[#D8CBBF] rounded-xl px-2 py-1">
+                  <input id="colorRulePicker" type="color" value="#E07A5F" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
+                  <input id="colorRuleHex" type="text" value="#E07A5F" maxlength="7" class="w-16 text-xs font-mono font-bold text-[#231B16] uppercase focus:outline-none" />
+                </div>
+                <button id="addColorRuleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#9A5B32] hover:bg-[#7A4522] text-white text-xs font-bold shrink-0">규칙 추가</button>
+              </div>
+            </div>
+
+            <!-- Right: Live Preview Card -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-[#231B16]">2. 손님 화면 적용 예시 (실시간 미리보기)</div>
+              <div id="colorPreviewCard" class="rounded-2xl border p-4 space-y-2.5 transition-colors">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">주문 가능</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1EE] text-[#D8432E] border border-[#F8C8BE]">93℃</span>
+                    </div>
+                    <h4 id="colorPreviewTitle" class="text-sm font-bold text-[#231B16]">에티오피아 게뎁 단체 내추럴</h4>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[10px] text-[#8C7B70]">배전도</div>
+                    <div class="text-xs font-bold text-[#9A5B32]">●◐○○○</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-[#5C4E45] border border-[#EFEAE2]">자두</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-[#5C4E45] border border-[#EFEAE2]">베리</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-[#5C4E45] border border-[#EFEAE2]">백포도</span>
+                </div>
+                <div class="h-10 px-2.5 rounded-xl border border-[#EFEAE2] bg-white/90 flex items-center justify-between text-xs">
+                  <span class="font-semibold text-[#231B16]">250g</span>
+                  <span class="font-bold text-[#231B16]">18,000원</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Priority List -->
+          <div class="space-y-2 pt-2 border-t border-[#F0EAE2]">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-[#231B16]">등록된 색상 규칙 (위쪽일수록 높은 우선순위)</div>
+              <button id="saveColorRulesBtn" type="button" class="px-4 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs font-bold">색상 규칙 저장하기</button>
+            </div>
+            <div id="colorRulesList" class="space-y-2"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -659,7 +724,9 @@
         editingOrderId: null,
         editDraft: null,
         editingSubId: null,
-        settings: { margin_rate: 0.35, min_margin: 10000, max_margin: 30000, default_use_250: 300, default_use_350: 420, default_use_500: 600, batch_size_grams: 420 },
+        settings: { margin_rate: 0.35, min_margin: 10000, max_margin: 30000, default_use_250: 300, default_use_350: 420, default_use_500: 600, batch_size_grams: 420, card_color_rules: [] },
+        cardColorRules: [],
+        pickerColor: '#E07A5F',
         adminBeans: [],
         adminOrders: [],
         adminSubRounds: [],
@@ -782,13 +849,15 @@
 
       async function loadPublicData() {
         try {
-          const [beansRes, roundsRes] = await Promise.all([
+          const [beansRes, roundsRes, themeRes] = await Promise.all([
             sb.from('public_beans').select('*'),
-            sb.from('public_sub_rounds').select('*').order('round_number', { ascending: true })
+            sb.from('public_sub_rounds').select('*').order('round_number', { ascending: true }),
+            sb.from('public_theme_settings').select('*').maybeSingle()
           ]);
           if (beansRes.error) throw beansRes.error;
           state.publicBeans = (beansRes.data || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
           state.publicSubRounds = roundsRes.data || [];
+          state.cardColorRules = Array.isArray(themeRes.data?.card_color_rules) ? themeRes.data.card_color_rules : [];
           state.currentSubRoundIdx = Math.max(0, state.publicSubRounds.length - 1);
           document.getElementById('loadingState').classList.add('hidden');
           if (state.sessionUser && !state.isAdmin) await loadMyData(false);
@@ -819,7 +888,7 @@
             sb.from('sub_rounds').select('*').order('round_number', { ascending: true }),
             sb.from('sub_applicants').select('*').order('created_at', { ascending: false })
           ]);
-          if (setRes.data) state.settings = setRes.data;
+          if (setRes.data) { state.settings = setRes.data; state.cardColorRules = Array.isArray(setRes.data.card_color_rules) ? setRes.data.card_color_rules.map(r => ({ ...r })) : []; }
           state.adminBeans = (beansRes.data || []).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
           state.adminOrders = ordRes.data || [];
           state.adminSubRounds = roundsRes.data || [];
@@ -832,6 +901,31 @@
         } catch (err) {
           showToast('관리자 데이터 로드 오류: ' + (err.message || err));
         }
+      }
+
+      function formatTempBadge(raw) {
+        const t = String(raw || '').trim();
+        if (!t) return '';
+        return /[℃°]/.test(t) ? t : `${t}℃`;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || '').trim());
+        if (!m) return '';
+        return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+      }
+
+      function getBeanCardTintStyle(beanName, rules) {
+        const nameLower = String(beanName || '').toLowerCase();
+        for (const r of (rules || [])) {
+          const kw = String(r.keyword || '').trim().toLowerCase();
+          if (kw && nameLower.includes(kw) && r.color) {
+            const bg = hexToRgba(r.color, 0.11);
+            const bd = hexToRgba(r.color, 0.34);
+            if (bg && bd) return `background-color:${bg};border-color:${bd};`;
+          }
+        }
+        return '';
       }
 
       function getPublicOptions(b) {
@@ -926,21 +1020,24 @@
             const disabled = !opt.canOrder;
             const canAddMore = opt.canOrder && qty < opt.maxQty;
             return `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${qty > 0 ? 'border-[#9A5B32] bg-[#FBF6F0]' : disabled ? 'border-[#EFEAE2] bg-[#FAF8F5] opacity-55' : 'border-[#EFEAE2] bg-white hover:border-[#D4C3B4]'}">
-                <button type="button" data-action="toggle-opt" data-bean-id="${bean.id}" data-opt-key="${opt.key}" ${disabled ? 'disabled' : ''} class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+              <div class="h-11 px-2.5 flex items-center justify-between gap-2 rounded-xl border transition-colors ${qty > 0 ? 'border-[#9A5B32] bg-[#FBF6F0]' : disabled ? 'border-[#EFEAE2] bg-[#FAF8F5]/80 opacity-55' : 'border-[#EFEAE2] bg-white/90 hover:border-[#D4C3B4]'}">
+                <button type="button" data-action="toggle-opt" data-bean-id="${bean.id}" data-opt-key="${opt.key}" ${disabled ? 'disabled' : ''} class="flex items-center gap-2 text-left flex-1 min-w-0 h-full">
                   <span class="w-4 h-4 rounded flex items-center justify-center border shrink-0 ${qty > 0 ? 'bg-[#9A5B32] border-[#9A5B32] text-white' : 'border-[#C9BDB3] bg-white'}">${qty > 0 ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</span>
-                  <span class="text-xs font-semibold ${opt.isEvent ? 'text-[#9A5B32]' : 'text-[#231B16]'} truncate">${escapeHtml(opt.label)}${disabled && !bean.is_sold_out ? ' <span class="text-[10px] font-normal text-[#8C7B70]">(재고 부족)</span>' : ''}</span>
+                  <span class="text-xs font-semibold ${opt.isEvent ? 'text-[#9A5B32]' : 'text-[#231B16]'} truncate whitespace-nowrap">${escapeHtml(opt.label)}${disabled && !bean.is_sold_out ? ' <span class="text-[10px] font-normal text-[#8C7B70]">(재고 부족)</span>' : ''}</span>
                 </button>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-xs font-bold text-[#231B16]">${formatWon(opt.price)}</span>
-                  ${qty > 0 ? `<div class="flex items-center bg-white border border-[#D8CBBF] rounded-lg overflow-hidden"><button type="button" data-action="dec-opt" data-cart-key="${cartKey}" class="w-6 h-6 text-xs font-bold">-</button><span class="w-6 text-center text-xs font-bold">${qty}</span><button type="button" data-action="inc-opt" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 text-xs font-bold disabled:opacity-35">+</button></div>` : ''}
+                <div class="flex items-center gap-2 shrink-0 h-7">
+                  <span class="text-xs font-bold text-[#231B16] whitespace-nowrap">${formatWon(opt.price)}</span>
+                  <div class="w-[74px] flex items-center justify-end">
+                    ${qty > 0 ? `<div class="flex items-center bg-white border border-[#D8CBBF] rounded-lg overflow-hidden h-6"><button type="button" data-action="dec-opt" data-cart-key="${cartKey}" class="w-6 h-6 text-xs font-bold">-</button><span class="w-5 text-center text-xs font-bold">${qty}</span><button type="button" data-action="inc-opt" data-cart-key="${cartKey}" ${canAddMore ? '' : 'disabled'} class="w-6 h-6 text-xs font-bold disabled:opacity-35">+</button></div>` : ''}
+                  </div>
                 </div>
               </div>
             `;
           }).join('');
 
+          const cardTint = getBeanCardTintStyle(bean.name, state.cardColorRules);
           return `
-            <article class="bg-white rounded-2xl border border-[#E8E1D9] p-5 flex flex-col justify-between gap-4 shadow-2xs ${bean.is_sold_out ? 'opacity-70' : ''}">
+            <article style="${cardTint}" class="${cardTint ? '' : 'bg-white border-[#E8E1D9]'} rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-2xs ${bean.is_sold_out ? 'opacity-70' : ''}">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="space-y-1">
@@ -948,7 +1045,7 @@
                       ${bean.roaster_pick ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FDF2E9] text-[#9A5B32] border border-[#F0D5BC]">★ 로스터픽</span>` : ''}
                       ${bean.event_label ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#231B16] text-[#F3D5B5]">Event</span>` : ''}
                       ${stockBadge}
-                      ${bean.recommended_temp ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[#5C4E45] border border-[#E8E1D9]">추천 ${escapeHtml(bean.recommended_temp)}</span>` : ''}
+                      ${bean.recommended_temp ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1EE] text-[#D8432E] border border-[#F8C8BE]">${escapeHtml(formatTempBadge(bean.recommended_temp))}</span>` : ''}
                     </div>
                     <h3 class="text-base font-bold text-[#231B16] leading-snug">${escapeHtml(bean.name)}</h3>
                   </div>
@@ -1278,13 +1375,20 @@
                     <button type="button" data-action="toggle-size" data-bean-id="${bean.id}" data-col="${col}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${bean[col] ? 'bg-[#231B16] text-white border-[#231B16]' : 'bg-[#FAF8F5] text-[#9E9086] border-[#E8E1D9] line-through'}">${lbl}</button>
                   `).join('')}
                 </div>
-                <div class="flex items-center gap-1.5 bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl px-2.5 py-1">
-                  <span class="text-[11px] font-semibold text-[#6B5D54]">생두 총량</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-1 bg-[#FFF7F5] border border-[#F8C8BE] rounded-xl px-2.5 py-1">
+                    <span class="text-[11px] font-semibold text-[#D8432E]">추천온도</span>
+                    <input type="text" value="${escapeHtml(bean.recommended_temp || '')}" placeholder="93" data-action="set-temp" data-bean-id="${bean.id}" class="w-12 px-1.5 py-0.5 text-xs font-bold text-center bg-white border border-[#F2C2B8] rounded-lg text-[#D8432E]" />
+                    <span class="text-xs font-bold text-[#D8432E]">℃</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl px-2.5 py-1">
+                    <span class="text-[11px] font-semibold text-[#6B5D54]">생두 총량</span>
                   <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="-500" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">-500</button>
                   <input type="number" min="0" step="1" value="${bean.green_stock_grams}" data-action="set-stock" data-bean-id="${bean.id}" class="w-20 px-2 py-0.5 text-xs font-bold text-right bg-white border border-[#D8CBBF] rounded-lg" />
                   <span class="text-xs text-[#6B5D54]">g</span>
                   <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="500" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">+500</button>
-                  <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="1000" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">+1kg</button>
+                    <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="1000" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">+1kg</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1440,6 +1544,72 @@
         document.getElementById('setDefUse250').value = state.settings.default_use_250;
         document.getElementById('setDefUse350').value = state.settings.default_use_350;
         document.getElementById('setDefUse500').value = state.settings.default_use_500;
+        initColorMapCanvas();
+        updateColorPreview();
+        renderColorRulesList();
+      }
+
+      let colorMapReady = false;
+      function initColorMapCanvas() {
+        const canvas = document.getElementById('colorMapCanvas');
+        if (!canvas || colorMapReady) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, ht = canvas.height;
+        const hueGrad = ctx.createLinearGradient(0, 0, w, 0);
+        ['#FF3B30','#FF9500','#FFCC00','#34C759','#00C7BE','#007AFF','#5856D6','#AF52DE','#FF2D55','#FF3B30'].forEach((c, i, arr) => hueGrad.addColorStop(i / (arr.length - 1), c));
+        ctx.fillStyle = hueGrad;
+        ctx.fillRect(0, 0, w, ht);
+        const whiteGrad = ctx.createLinearGradient(0, 0, 0, ht / 2);
+        whiteGrad.addColorStop(0, 'rgba(255,255,255,0.92)');
+        whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = whiteGrad;
+        ctx.fillRect(0, 0, w, ht / 2);
+        const blackGrad = ctx.createLinearGradient(0, ht / 2, 0, ht);
+        blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        blackGrad.addColorStop(1, 'rgba(0,0,0,0.65)');
+        ctx.fillStyle = blackGrad;
+        ctx.fillRect(0, ht / 2, w, ht / 2);
+        colorMapReady = true;
+      }
+
+      function setPickerColor(hex) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+        state.pickerColor = hex.toUpperCase();
+        document.getElementById('colorRulePicker').value = state.pickerColor;
+        document.getElementById('colorRuleHex').value = state.pickerColor;
+        document.getElementById('colorMapCursor').style.background = state.pickerColor;
+        updateColorPreview();
+      }
+
+      function updateColorPreview() {
+        const card = document.getElementById('colorPreviewCard');
+        const kw = document.getElementById('colorRuleKeyword').value.trim();
+        document.getElementById('colorPreviewTitle').textContent = kw ? `${kw} 스페셜티 원두 (적용 예시)` : '에티오피아 게뎁 단체 내추럴';
+        card.style.backgroundColor = hexToRgba(state.pickerColor, 0.11);
+        card.style.borderColor = hexToRgba(state.pickerColor, 0.34);
+      }
+
+      function renderColorRulesList() {
+        const list = document.getElementById('colorRulesList');
+        if (!state.cardColorRules.length) {
+          list.innerHTML = '<div class="text-xs text-[#8C7B70] text-center py-4 bg-[#FAF8F5] rounded-xl border border-dashed border-[#E8E1D9]">등록된 색상 규칙이 없습니다. 위에서 키워드와 색상을 골라 추가해 보세요.</div>';
+          return;
+        }
+        list.innerHTML = state.cardColorRules.map((r, idx) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border" style="background-color:${hexToRgba(r.color, 0.10)};border-color:${hexToRgba(r.color, 0.32)};">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-full bg-[#231B16] text-white text-[10px] font-bold">${idx + 1}순위</span>
+              <span class="w-5 h-5 rounded-md border border-black/15 shrink-0" style="background:${escapeHtml(r.color)};"></span>
+              <span class="text-xs sm:text-sm font-bold text-[#231B16]">${escapeHtml(r.keyword)}</span>
+              <span class="text-[11px] font-mono text-[#6B5D54]">${escapeHtml(r.color)}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="rule-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-white border border-[#D8CBBF] text-xs font-bold disabled:opacity-35">▲</button>
+              <button type="button" data-action="rule-down" data-idx="${idx}" ${idx === state.cardColorRules.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-white border border-[#D8CBBF] text-xs font-bold disabled:opacity-35">▼</button>
+              <button type="button" data-action="rule-del" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-700 text-xs font-semibold">삭제</button>
+            </div>
+          </div>
+        `).join('');
       }
 
       function updateBeanFormPreview() {
@@ -1833,12 +2003,21 @@
       });
 
       document.getElementById('adminBeanList').addEventListener('change', async e => {
-        const input = e.target.closest('input[data-action="set-stock"]');
-        if (!input) return;
-        const next = Math.max(0, Number(input.value) || 0);
-        await sb.from('beans').update({ green_stock_grams: next }).eq('id', input.dataset.beanId);
-        showToast(`재고가 ${next.toLocaleString('ko-KR')}g으로 저장되었습니다.`);
-        await loadAdminData();
+        const stockInput = e.target.closest('input[data-action="set-stock"]');
+        if (stockInput) {
+          const next = Math.max(0, Number(stockInput.value) || 0);
+          await sb.from('beans').update({ green_stock_grams: next }).eq('id', stockInput.dataset.beanId);
+          showToast(`재고가 ${next.toLocaleString('ko-KR')}g으로 저장되었습니다.`);
+          await loadAdminData();
+          return;
+        }
+        const tempInput = e.target.closest('input[data-action="set-temp"]');
+        if (tempInput) {
+          const nextTemp = tempInput.value.trim();
+          await sb.from('beans').update({ recommended_temp: nextTemp }).eq('id', tempInput.dataset.beanId);
+          showToast(nextTemp ? `추천 온도가 ${formatTempBadge(nextTemp)}(으)로 저장되었습니다.` : '추천 온도가 삭제되었습니다.');
+          await loadAdminData();
+        }
       });
 
       document.getElementById('batchSizeInput').addEventListener('change', async e => {
@@ -1981,6 +2160,59 @@
 
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
       document.getElementById('confirmOkBtn').addEventListener('click', () => { const cb = pendingConfirmCallback; closeConfirm(); if (cb) cb(); });
+
+      // Color Map Drag/Click & Rules Management
+      (() => {
+        const canvas = document.getElementById('colorMapCanvas');
+        const cursor = document.getElementById('colorMapCursor');
+        let dragging = false;
+        const pickAt = (clientX, clientY) => {
+          initColorMapCanvas();
+          const rect = canvas.getBoundingClientRect();
+          const rx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const ry = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+          const px = Math.min(canvas.width - 1, Math.floor(rx * canvas.width));
+          const py = Math.min(canvas.height - 1, Math.floor(ry * canvas.height));
+          const [r, g, b] = canvas.getContext('2d').getImageData(px, py, 1, 1).data;
+          const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+          cursor.style.left = (rx * 100) + '%';
+          cursor.style.top = (ry * 100) + '%';
+          setPickerColor(hex);
+        };
+        canvas.addEventListener('pointerdown', e => { dragging = true; canvas.setPointerCapture(e.pointerId); pickAt(e.clientX, e.clientY); });
+        canvas.addEventListener('pointermove', e => { if (dragging) pickAt(e.clientX, e.clientY); });
+        canvas.addEventListener('pointerup', () => { dragging = false; });
+        document.getElementById('colorRulePicker').addEventListener('input', e => setPickerColor(e.target.value));
+        document.getElementById('colorRuleHex').addEventListener('input', e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value.trim())) setPickerColor(e.target.value.trim()); });
+        document.getElementById('colorRuleKeyword').addEventListener('input', updateColorPreview);
+        document.getElementById('addColorRuleBtn').addEventListener('click', () => {
+          const kw = document.getElementById('colorRuleKeyword').value.trim();
+          if (!kw) { showToast('키워드를 입력해 주세요.'); return; }
+          const idx = state.cardColorRules.findIndex(r => r.keyword.toLowerCase() === kw.toLowerCase());
+          if (idx >= 0) state.cardColorRules[idx].color = state.pickerColor;
+          else state.cardColorRules.push({ keyword: kw, color: state.pickerColor });
+          document.getElementById('colorRuleKeyword').value = '';
+          renderColorRulesList();
+          updateColorPreview();
+          showToast(`"${kw}" 색상 규칙이 추가되었습니다. [색상 규칙 저장하기]를 눌러 반영하세요.`);
+        });
+        document.getElementById('colorRulesList').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]'); if (!btn) return;
+          const i = Number(btn.dataset.idx);
+          const a = btn.dataset.action;
+          if (a === 'rule-up' && i > 0) { [state.cardColorRules[i - 1], state.cardColorRules[i]] = [state.cardColorRules[i], state.cardColorRules[i - 1]]; }
+          else if (a === 'rule-down' && i < state.cardColorRules.length - 1) { [state.cardColorRules[i + 1], state.cardColorRules[i]] = [state.cardColorRules[i], state.cardColorRules[i + 1]]; }
+          else if (a === 'rule-del') { state.cardColorRules.splice(i, 1); }
+          renderColorRulesList();
+        });
+        document.getElementById('saveColorRulesBtn').addEventListener('click', async () => {
+          const { error } = await sb.from('app_settings').update({ card_color_rules: state.cardColorRules }).eq('id', 1);
+          if (error) { showToast('저장 오류: ' + error.message); return; }
+          showToast('키워드별 카드 색상이 저장되어 손님 페이지에 반영되었습니다.');
+          await loadPublicData();
+          await loadAdminData();
+        });
+      })();
 
       // INIT
       (async function init() {
