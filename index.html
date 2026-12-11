@@ -347,8 +347,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">원두명 *</label><input id="fName" type="text" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
               <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">컵노트 (쉼표로 구분)</label><input id="fCupNote" type="text" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두가 (1kg 기준, 원) *</label><input id="fGreenPrice" type="number" min="1000" step="100" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">보유 생두 총량 (g) *</label><input id="fStock" type="number" min="0" step="50" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">생두가 (1kg 기준, 원) *</label><input id="fGreenPrice" type="number" min="0" step="1" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">보유 생두 총량 (g) *</label><input id="fStock" type="number" min="0" step="1" required class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl" /></div>
               <div>
                 <label class="block text-xs font-semibold text-[#4A3F38] mb-1">배전도</label>
                 <select id="fRoast" class="w-full px-3 py-2 text-sm border border-[#E8E1D9] rounded-xl bg-white">
@@ -365,20 +365,23 @@
             </div>
 
             <div class="bg-[#FAF8F5] rounded-xl p-4 border border-[#EFEAE2] space-y-3">
-              <div class="text-xs font-bold text-[#231B16]">판매 용량별 활성화 &amp; 생두 소비량(g) 직접 입력</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-[#231B16]">판매 용량 선택</div>
+                <div class="text-[11px] text-[#6B5D54]">생두 소비량은 가격 수식 기본값이 일괄 적용됩니다</div>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow250" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 250g 판매</label><span id="prev250" class="text-xs font-bold text-[#9A5B32]">-</span></div>
-                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse250" type="number" min="1" step="10" value="300" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
-                </div>
-                <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow350" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 350g 판매</label><span id="prev350" class="text-xs font-bold text-[#9A5B32]">-</span></div>
-                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse350" type="number" min="1" step="10" value="420" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
-                </div>
-                <div class="bg-white rounded-xl p-3 border border-[#E8E1D9] space-y-2">
-                  <div class="flex items-center justify-between"><label class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow500" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 500g 판매</label><span id="prev500" class="text-xs font-bold text-[#9A5B32]">-</span></div>
-                  <div class="flex items-center gap-1.5"><span class="text-[11px] text-[#6B5D54] whitespace-nowrap">생두 소비:</span><input id="fUse500" type="number" min="1" step="10" value="600" class="w-full px-2 py-1 text-xs font-semibold text-right border border-[#E8E1D9] rounded-lg" /><span class="text-[11px] text-[#6B5D54]">g</span></div>
-                </div>
+                <label class="bg-white rounded-xl p-3 border border-[#E8E1D9] flex items-center justify-between cursor-pointer hover:border-[#9A5B32]">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow250" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 250g 판매</span>
+                  <span id="prev250" class="text-xs font-bold text-[#9A5B32]">-</span>
+                </label>
+                <label class="bg-white rounded-xl p-3 border border-[#E8E1D9] flex items-center justify-between cursor-pointer hover:border-[#9A5B32]">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow350" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 350g 판매</span>
+                  <span id="prev350" class="text-xs font-bold text-[#9A5B32]">-</span>
+                </label>
+                <label class="bg-white rounded-xl p-3 border border-[#E8E1D9] flex items-center justify-between cursor-pointer hover:border-[#9A5B32]">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold"><input id="fAllow500" type="checkbox" checked class="w-4 h-4 accent-[#9A5B32]" /> 500g 판매</span>
+                  <span id="prev500" class="text-xs font-bold text-[#9A5B32]">-</span>
+                </label>
               </div>
               <div class="text-[11px] text-[#6B5D54] text-right">100g 기준가: <strong id="prev100" class="text-[#231B16]">-</strong></div>
             </div>
@@ -387,9 +390,9 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1 border-t border-[#F0EAE2]">
               <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 옵션명</label><input id="fEventLabel" type="text" placeholder="예: 700g 상시 Event" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 판매량 (g)</label><input id="fEventGrams" type="number" min="0" step="50" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 생두 소비 (g)</label><input id="fEventUse" type="number" min="0" step="10" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 가격 (원)</label><input id="fEventPrice" type="number" min="0" step="1000" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 판매량 (g)</label><input id="fEventGrams" type="number" min="0" step="1" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 생두 소비 (g)</label><input id="fEventUse" type="number" min="0" step="1" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-[#4A3F38] mb-1">Event 가격 (원)</label><input id="fEventPrice" type="number" min="0" step="1" class="w-full px-3 py-2 text-xs sm:text-sm border border-[#E8E1D9] rounded-xl" /></div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
@@ -500,9 +503,9 @@
           <div class="pt-3 border-t border-[#F0EAE2] space-y-2">
             <div class="text-xs font-bold text-[#231B16]">새 원두 추가 시 기본 생두 소비량 (g)</div>
             <div class="grid grid-cols-3 gap-3">
-              <div><label class="block text-[11px] text-[#6B5D54] mb-1">250g 판매 시 (g)</label><input id="setDefUse250" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-[11px] text-[#6B5D54] mb-1">350g 판매 시 (g)</label><input id="setDefUse350" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
-              <div><label class="block text-[11px] text-[#6B5D54] mb-1">500g 판매 시 (g)</label><input id="setDefUse500" type="number" min="1" step="10" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">250g 판매 시 (g)</label><input id="setDefUse250" type="number" min="0" step="1" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">350g 판매 시 (g)</label><input id="setDefUse350" type="number" min="0" step="1" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
+              <div><label class="block text-[11px] text-[#6B5D54] mb-1">500g 판매 시 (g)</label><input id="setDefUse500" type="number" min="0" step="1" class="w-full px-3 py-1.5 text-sm border border-[#E8E1D9] rounded-xl" /></div>
             </div>
           </div>
           <div class="flex justify-end"><button id="saveFormulaBtn" type="button" class="px-5 py-2 rounded-xl bg-[#231B16] hover:bg-[#3A2E26] text-white text-xs sm:text-sm font-semibold">설정 저장하기</button></div>
@@ -1278,7 +1281,7 @@
                 <div class="flex items-center gap-1.5 bg-[#FAF8F5] border border-[#E8E1D9] rounded-xl px-2.5 py-1">
                   <span class="text-[11px] font-semibold text-[#6B5D54]">생두 총량</span>
                   <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="-500" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">-500</button>
-                  <input type="number" min="0" step="50" value="${bean.green_stock_grams}" data-action="set-stock" data-bean-id="${bean.id}" class="w-20 px-2 py-0.5 text-xs font-bold text-right bg-white border border-[#D8CBBF] rounded-lg" />
+                  <input type="number" min="0" step="1" value="${bean.green_stock_grams}" data-action="set-stock" data-bean-id="${bean.id}" class="w-20 px-2 py-0.5 text-xs font-bold text-right bg-white border border-[#D8CBBF] rounded-lg" />
                   <span class="text-xs text-[#6B5D54]">g</span>
                   <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="500" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">+500</button>
                   <button type="button" data-action="adj-stock" data-bean-id="${bean.id}" data-delta="1000" class="px-1.5 py-0.5 text-xs font-bold rounded bg-white border border-[#E8E1D9]">+1kg</button>
@@ -1462,9 +1465,6 @@
           document.getElementById('fAllow250').checked = bean.allow_250;
           document.getElementById('fAllow350').checked = bean.allow_350;
           document.getElementById('fAllow500').checked = bean.allow_500;
-          document.getElementById('fUse250').value = bean.use_250;
-          document.getElementById('fUse350').value = bean.use_350;
-          document.getElementById('fUse500').value = bean.use_500;
           document.getElementById('fPick').checked = bean.roaster_pick;
           document.getElementById('fCommentary').value = bean.commentary || '';
           document.getElementById('fEventLabel').value = bean.event_label || '';
@@ -1479,9 +1479,6 @@
           document.getElementById('fAllow250').checked = true;
           document.getElementById('fAllow350').checked = true;
           document.getElementById('fAllow500').checked = true;
-          document.getElementById('fUse250').value = state.settings.default_use_250;
-          document.getElementById('fUse350').value = state.settings.default_use_350;
-          document.getElementById('fUse500').value = state.settings.default_use_500;
         }
         updateBeanFormPreview();
       }
@@ -1805,9 +1802,9 @@
           allow_250: document.getElementById('fAllow250').checked,
           allow_350: document.getElementById('fAllow350').checked,
           allow_500: document.getElementById('fAllow500').checked,
-          use_250: Math.max(1, Number(document.getElementById('fUse250').value) || 300),
-          use_350: Math.max(1, Number(document.getElementById('fUse350').value) || 420),
-          use_500: Math.max(1, Number(document.getElementById('fUse500').value) || 600),
+          use_250: Math.max(1, Number(state.settings.default_use_250) || 300),
+          use_350: Math.max(1, Number(state.settings.default_use_350) || 420),
+          use_500: Math.max(1, Number(state.settings.default_use_500) || 600),
           use_event: Math.max(0, Number(document.getElementById('fEventUse').value) || 0),
           roaster_pick: document.getElementById('fPick').checked,
           commentary: document.getElementById('fCommentary').value.trim(),
@@ -1973,7 +1970,12 @@
         };
         const { error } = await sb.from('app_settings').update(payload).eq('id', 1);
         if (error) { showToast('저장 오류: ' + error.message); return; }
-        showToast('설정이 저장되었습니다.');
+        await sb.from('beans').update({
+          use_250: payload.default_use_250,
+          use_350: payload.default_use_350,
+          use_500: payload.default_use_500
+        }).not('id', 'is', null);
+        showToast('설정이 저장되어 모든 원두에 일괄 적용되었습니다.');
         await loadAdminData();
       });
 
